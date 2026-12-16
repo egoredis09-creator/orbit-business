@@ -1,0 +1,231 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    display: flex;
+    background-color: #121212;
+    color: #ffffff;
+    min-height: 100vh;
+}
+
+/* Боковое меню */
+.sidebar {
+    width: 250px;
+    background-color: #1e1e1e;
+    padding: 20px;
+    border-right: 1px solid #333;
+    flex-shrink: 0;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 40px;
+    color: #4da6ff;
+}
+
+nav ul { list-style: none; }
+
+nav ul li {
+    padding: 12px 15px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+nav ul li:hover, nav ul li.active {
+    background-color: #333;
+}
+
+/* Контент */
+.main-content {
+    flex-grow: 1;
+    padding: 40px;
+    overflow-y: auto;
+}
+
+.page { display: none; }
+.page.active { display: block; }
+
+header h1 { font-size: 32px; margin-bottom: 5px; }
+header p { color: #aaaaaa; margin-bottom: 30px; }
+
+/* Карточки */
+.stats {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 40px;
+}
+
+.stat-card {
+    background-color: #1e1e1e;
+    padding: 20px;
+    border-radius: 12px;
+    flex: 1;
+    border: 1px solid #333;
+}
+
+.stat-card h2 {
+    font-size: 28px;
+    color: #4da6ff;
+    margin-bottom: 5px;
+}
+
+.stat-card p { color: #aaaaaa; font-size: 14px; }
+
+/* Формы добавления */
+.add-container {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    max-width: 800px;
+    flex-wrap: wrap;
+}
+
+.add-container input,
+.add-container select {
+    padding: 12px;
+    background-color: #1e1e1e;
+    border: 1px solid #333;
+    border-radius: 8px;
+    color: white;
+    font-size: 15px;
+    outline: none;
+}
+
+.add-container input { flex-grow: 1; min-width: 180px; }
+.add-container input:focus, .add-container select:focus { border-color: #4da6ff; }
+
+.add-container button {
+    padding: 12px 20px;
+    background-color: #4da6ff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.add-container button:hover { background-color: #3388dd; }
+
+/* Списки */
+.item-list { list-style: none; max-width: 800px; }
+
+.item-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background-color: #1e1e1e;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    border: 1px solid #333;
+}
+
+.item-list li.completed .task-text {
+    text-decoration: line-through;
+    opacity: 0.5;
+}
+
+.task-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    flex-grow: 1;
+}
+
+.priority-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.priority-high { background-color: #ff4d4d; }
+.priority-medium { background-color: #ffaa00; }
+.priority-low { background-color: #4da6ff; }
+
+.task-badge {
+    font-size: 12px;
+    background-color: #2a2a2a;
+    color: #aaaaaa;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid #444;
+}
+
+.delete-btn {
+    background: transparent;
+    border: none;
+    color: #ff4d4d;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 0 5px;
+}
+
+.dashboard-tasks h3 { margin-bottom: 15px; }
+
+/* АДАПТАЦИЯ ПОД СМАРТФОНЫ */
+@media (max-width: 768px) {
+    body {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 12px 15px;
+        border-right: none;
+        border-bottom: 1px solid #333;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .logo {
+        margin-bottom: 0;
+        font-size: 20px;
+    }
+
+    nav ul {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+    }
+
+    nav ul li {
+        margin-bottom: 0;
+        padding: 8px 12px;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    .main-content {
+        padding: 20px 15px;
+    }
+
+    header h1 { font-size: 24px; }
+
+    .stats {
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 25px;
+    }
+
+    .add-container {
+        flex-direction: column;
+    }
+
+    .add-container input,
+    .add-container select,
+    .add-container button {
+        width: 100%;
+    }
+}

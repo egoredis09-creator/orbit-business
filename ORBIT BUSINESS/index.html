@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORBIT BUSINESS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">ORBIT</div>
+        <nav>
+            <ul>
+                <li class="nav-item active" data-target="dashboard">Главная</li>
+                <li class="nav-item" data-target="tasks">Задачи</li>
+                <li class="nav-item" data-target="goals">Цели</li>
+                <li class="nav-item" data-target="projects">Проекты</li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <!-- ГЛАВНАЯ -->
+        <div id="dashboard" class="page active">
+            <header>
+                <h1 id="greeting">Доброе утро!</h1>
+                <p>Сделаем этот день продуктивным.</p>
+            </header>
+
+            <section class="stats">
+                <div class="stat-card">
+                    <h2 id="task-count">0</h2>
+                    <p>Активных задач</p>
+                </div>
+                <div class="stat-card">
+                    <h2 id="goal-count">0</h2>
+                    <p>Активные цели</p>
+                </div>
+                <div class="stat-card">
+                    <h2 id="project-count">0</h2>
+                    <p>Проекты</p>
+                </div>
+            </section>
+
+            <section class="dashboard-tasks">
+                <h3>Задачи на сегодня</h3>
+                <ul id="dashboard-task-list" class="item-list"></ul>
+            </section>
+        </div>
+
+        <!-- ЗАДАЧИ -->
+        <div id="tasks" class="page">
+            <header><h1>Задачи</h1></header>
+            <div class="add-container task-form">
+                <input type="text" id="task-input" placeholder="Что нужно сделать?">
+                <select id="task-priority">
+                    <option value="high">Высокий приоритет</option>
+                    <option value="medium" selected>Средний приоритет</option>
+                    <option value="low">Низкий приоритет</option>
+                </select>
+                <select id="task-project">
+                    <option value="">Без проекта</option>
+                </select>
+                <button id="add-task-btn">Добавить</button>
+            </div>
+            <ul id="task-list" class="item-list"></ul>
+        </div>
+
+        <!-- ЦЕЛИ -->
+        <div id="goals" class="page">
+            <header><h1>Цели</h1></header>
+            <div class="add-container">
+                <input type="text" id="goal-input" placeholder="Новая цель...">
+                <button id="add-goal-btn">Добавить</button>
+            </div>
+            <ul id="goal-list" class="item-list"></ul>
+        </div>
+
+        <!-- ПРОЕКТЫ -->
+        <div id="projects" class="page">
+            <header><h1>Проекты</h1></header>
+            <div class="add-container">
+                <input type="text" id="project-input" placeholder="Название проекта...">
+                <button id="add-project-btn">Добавить</button>
+            </div>
+            <ul id="project-list" class="item-list"></ul>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
