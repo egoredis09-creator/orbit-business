@@ -38,6 +38,30 @@ document.querySelectorAll('.stat-card.clickable').forEach(card => {
     card.addEventListener('click', () => switchPage(card.dataset.go));
 });
 
+// ===================== ТЕМА =====================
+function initTheme() {
+    const saved = localStorage.getItem('orbit_theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', saved);
+    updateThemeButton(saved);
+}
+
+function updateThemeButton(theme) {
+    const btn = document.getElementById('theme-toggle-btn');
+    if (!btn) return;
+    btn.textContent = theme === 'dark' ? '☀️ Светлая тема' : '🌙 Тёмная тема';
+}
+
+const themeBtn = document.getElementById('theme-toggle-btn');
+if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme') || 'dark';
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('orbit_theme', next);
+        updateThemeButton(next);
+    });
+}
+
 // ===================== ПРИВЕТСТВИЕ =====================
 function updateGreeting() {
     const el = document.getElementById('greeting');
@@ -306,18 +330,83 @@ function buildTaskElement(task) {
 function renderTasks() {
     const filterEl = document.getElementById('task-filter');
     const filterId = filterEl ? filterEl.value : '';
-    const filtered = filterId ? tasks.filter(t => t.projectId === filterId) : tasks;
+    const quadrantFilterEl = document.getElementById('quadrant-filter');
+    const quadrantFilter = quadrantFilterEl ? quadrantFilterEl.value : 'all';
+
+    const filtered = tasks.filter(t => {
+        if (filterId && t.projectId !== filterId) return false;
+        if (quadrantFilter !== 'all' && (t.quadrant || 'q2') !== quadrantFilter) return false;
+        return true;
+    });
 
     ['q1', 'q2', 'q3', 'q4'].forEach(q => {
         const ul = document.getElementById('list-' + q);
         if (!ul) return;
         ul.innerHTML = '';
-        const items = filtered.filter(t => (t.quadrant || 'q2') === q);
+        const items = filtered.filter(t => !t.completed && (t.quadrant || 'q2') === q);
         if (items.length === 0) {
             ul.innerHTML = '<li style="opacity:0.45;cursor:default;font-size:13px;">Пусто</li>';
             return;
         }
         items.forEach(task => ul.appendChild(buildTaskElement(task)));
+    });
+
+    renderArchive();
+}
+
+function renderArchive() {
+    const list = document.getElementById('archive-list');
+    if (!list) return;
+    list.innerHTML = '';
+
+    const completed = tasks.filter(t => t.completed);
+
+    if (completed.length === 0) {
+        list.innerHTML = '<li style="opacity:0.5;cursor:default;font-size:13px;">Выполненных задач пока нет.</li>';
+        return;
+    }
+
+    completed.slice().reverse().forEach(task => {
+        const li = document.createElement('li');
+
+        const left = document.createElement('div');
+        left.className = 'item-left';
+        left.style.cursor = 'default';
+
+        const text = document.createElement('span');
+        text.className = 'task-text';
+        text.textContent = '✅ ' + task.title;
+        left.appendChild(text);
+
+        const actions = document.createElement('div');
+        actions.className = 'item-actions';
+
+        const restoreBtn = document.createElement('button');
+        restoreBtn.className = 'task-archive-btn';
+        restoreBtn.textContent = 'Вернуть';
+        restoreBtn.addEventListener('click', () => {
+            task.completed = false;
+            saveData();
+            renderAll();
+        });
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'icon-btn delete';
+        deleteBtn.textContent = '✕';
+        deleteBtn.addEventListener('click', () => {
+            if (confirm(`Удалить задачу «${task.title}» из архива?`)) {
+                tasks = tasks.filter(t => t.id !== task.id);
+                saveData();
+                renderAll();
+            }
+        });
+
+        actions.appendChild(restoreBtn);
+        actions.appendChild(deleteBtn);
+
+        li.appendChild(left);
+        li.appendChild(actions);
+        list.appendChild(li);
     });
 }
 
@@ -352,6 +441,64 @@ function renderDashboard() {
     }
 
     focusTasks.slice(0, 8).forEach(task => list.appendChild(buildTaskElement(task)));
+}
+
+// ===================== ПОИСК =====================
+function renderSearchResults(query) {
+    const container = document.getElementById('search-results');
+    if (!container) return;
+
+    const q = query.trim().toLowerCase();
+    if (!q) {
+        container.innerHTML = '';
+        return;
+    }
+
+    const foundProjects = projects.filter(p => p.name.toLowerCase().includes(q));
+    const foundGoals = goals.filter(g => g.title.toLowerCase().includes(q));
+    const foundTasks = tasks.filter(t => t.title.toLowerCase().includes(q));
+
+    if (foundProjects.length + foundGoals.length + foundTasks.length === 0) {
+        container.innerHTML = '<p style="color:var(--text-muted);font-size:14px;">Ничего не найдено.</p>';
+        return;
+    }
+
+    const ul = document.createElement('ul');
+    ul.className = 'item-list';
+
+    const addRow = (label, text) => {
+        const li = document.createElement('li');
+        const left = document.createElement('div');
+        left.className = 'item-left';
+        left.style.cursor = 'default';
+
+        const badge = document.createElement('span');
+        badge.className = 'badge badge-project';
+        badge.textContent = label;
+
+        const span = document.createElement('span');
+        span.className = 'task-text';
+        span.textContent = text;
+
+        left.appendChild(badge);
+        left.appendChild(span);
+        li.appendChild(left);
+        ul.appendChild(li);
+    };
+
+    foundProjects.forEach(p => addRow('Проект', p.name));
+    foundGoals.forEach(g => addRow('Цель', g.title));
+    foundTasks.forEach(t => addRow(t.completed ? 'Задача ✓' : 'Задача', t.title));
+
+    container.innerHTML = '';
+    container.appendChild(ul);
+}
+
+const globalSearch = document.getElementById('global-search');
+if (globalSearch) {
+    globalSearch.addEventListener('input', (e) => {
+        renderSearchResults(e.target.value);
+    });
 }
 
 // ===================== ИТОГИ =====================
@@ -415,6 +562,8 @@ function renderAll() {
     renderTasks();
     renderDashboard();
     renderReviews();
+    const searchInput = document.getElementById('global-search');
+    if (searchInput && searchInput.value) renderSearchResults(searchInput.value);
 }
 
 // ===================== МОДАЛКА =====================
@@ -585,6 +734,63 @@ if (addReviewBtn) addReviewBtn.addEventListener('click', () => {
     document.getElementById('review-change').value = '';
 });
 
+// ===================== ФИЛЬТР КВАДРАНТОВ =====================
+const quadrantFilterEl = document.getElementById('quadrant-filter');
+if (quadrantFilterEl) {
+    quadrantFilterEl.addEventListener('change', () => {
+        const val = quadrantFilterEl.value;
+        const grid = document.getElementById('matrix-grid');
+        if (!grid) return;
+        ['q1', 'q2', 'q3', 'q4'].forEach(q => {
+            grid.classList.toggle('hide-' + q, val !== 'all' && val !== q);
+        });
+        renderTasks();
+    });
+}
+
+// ===================== ЭКСПОРТ / ИМПОРТ =====================
+const exportBtn = document.getElementById('export-data-btn');
+if (exportBtn) {
+    exportBtn.addEventListener('click', () => {
+        const data = { projects, goals, tasks, reviews, exportedAt: new Date().toISOString() };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'orbit-business-backup.json';
+        a.click();
+        URL.revokeObjectURL(url);
+    });
+}
+
+const importInput = document.getElementById('import-data-input');
+if (importInput) {
+    importInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+            try {
+                const data = JSON.parse(reader.result);
+                if (!confirm('Заменить текущие данные данными из файла?')) return;
+
+                projects = Array.isArray(data.projects) ? data.projects : [];
+                goals = Array.isArray(data.goals) ? data.goals : [];
+                tasks = Array.isArray(data.tasks) ? data.tasks : [];
+                reviews = Array.isArray(data.reviews) ? data.reviews : [];
+
+                saveData();
+                renderAll();
+                alert('Данные успешно импортированы!');
+            } catch (err) {
+                alert('Не удалось прочитать файл. Убедитесь, что это JSON-резервная копия ORBIT BUSINESS.');
+            }
+        };
+        reader.readAsText(file);
+    });
+}
+
 // ===================== НАПОМИНАНИЯ =====================
 const notifBtn = document.getElementById('enable-notifications-btn');
 if (notifBtn) notifBtn.addEventListener('click', () => {
@@ -684,5 +890,6 @@ if (microBtn) microBtn.addEventListener('click', () => {
 });
 
 // ===================== СТАРТ =====================
+initTheme();
 updateGreeting();
 renderAll();

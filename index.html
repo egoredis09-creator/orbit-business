@@ -125,9 +125,17 @@
             <div class="filter-bar">
                 <label>Фильтр по проекту:</label>
                 <select id="task-filter"></select>
+                <label>Квадрант:</label>
+                <select id="quadrant-filter">
+                    <option value="all">Все</option>
+                    <option value="q1">🔴 Срочно и важно</option>
+                    <option value="q2">🟡 Важно, но не срочно</option>
+                    <option value="q3">🟢 Срочно, но не важно</option>
+                    <option value="q4">⚪ Не срочно и не важно</option>
+                </select>
             </div>
 
-            <div class="matrix-grid">
+            <div class="matrix-grid" id="matrix-grid">
                 <div class="quadrant q1">
                     <div class="quadrant-header">
                         <h3>🔴 Срочно и важно</h3>
@@ -160,6 +168,11 @@
                     <ul id="list-q4" class="item-list"></ul>
                 </div>
             </div>
+
+            <section class="archive-section">
+                <h3>Архив выполненных задач</h3>
+                <ul id="archive-list" class="item-list"></ul>
+            </section>
         </div>
 
         <!-- ПСИХОЛОГИЯ -->
@@ -225,6 +238,16 @@
 
             <div class="review-stats" id="review-auto-stats"></div>
             <ul id="review-list" class="item-list"></ul>
+
+            <div class="data-tools">
+                <h3>Резервная копия данных</h3>
+                <p>Скачай файл, чтобы сохранить все проекты, цели и задачи. Или загрузи ранее сохранённый файл.</p>
+                <button id="export-data-btn" class="action-btn">Экспорт данных (JSON)</button>
+                <label class="import-label">
+                    Импорт данных:
+                    <input type="file" id="import-data-input" accept=".json">
+                </label>
+            </div>
         </div>
 
     </main>
