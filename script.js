@@ -557,6 +557,7 @@ function openEditTask(id) {
         task.deadline = document.getElementById('edit-deadline').value || null;
         task.reminder = document.getElementById('edit-reminder').value || null;
         task.notified = false;
+        task.deadlineNotified = false;
         saveData();
         renderAll();
         closeModal();
@@ -588,8 +589,106 @@ document.getElementById('add-review-btn').addEventListener('click', () => {
     document.getElementById('review-change').value = '';
 });
 
-// ===================== НАПОМИНАНИЯ =====================
+// ===================== УВЕДОМЛЕНИЯ И НАПОМИНАНИЯ =====================
 document.getElementById('enable-notifications-btn').addEventListener('click', () => {
+    if (!('Notification' in window)) {
+        alert('Ваш браузер не поддерживает системные уведомления. Будут всплывающие окна на странице.');
+        return;
+    }
+    Notification.requestPermission().then(perm => {
+        if (perm === 'granted') {
+            alert('Уведомления включены! Пока вкладка открыта, напоминания и дедлайны будут приходить.');
+        } else {
+            alert('Уведомления не разрешены. Будут всплывающие окна на странице.');
+        }
+    });
+});
+
+function beep() {
+    const soundEnabled = document.getElementById('sound-enabled')?.checked;
+    if (!soundEnabled) return;
+
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.7);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.7);
+    } catch (e) {}
+}
+
+function showSiteToast(title, text) {
+    const toast = document.createElement('div');
+    toast.classList.add('deadline-toast');
+    toast.innerHTML = `<strong>${title}</strong><span>${text}</span>`;
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.4s';
+        setTimeout(() => toast.remove(), 400);
+    }, 6000);
+}
+
+function showNotification(title, body, isDeadline = false) {
+    if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(title, { body });
+    } else if (isDeadline) {
+        showSiteToast(title, body);
+    } else {
+        alert(`${title}\n${body}`);
+    }
+    beep();
+}
+
+function checkRemindersAndDeadlines() {
+    const now = new Date();
+    let changed = false;
+
+    // 1. Напоминания по задачам
+    tasks.forEach(task => {
+        if (!task.reminder || task.completed || task.notified) return;
+        const remTime = new Date(task.reminder);
+        if (remTime <= now) {
+            task.notified = true;
+            changed = true;
+            showNotification('⏰ Напоминание', task.title);
+        }
+    });
+
+    // 2. Дедлайны задач (когда время вышло)
+    tasks.forEach(task => {
+        if (!task.deadline || task.completed || task.deadlineNotified) return;
+        const dl = new Date(task.deadline);
+        if (dl <= now) {
+            task.deadlineNotified = true;
+            changed = true;
+            showNotification('🚨 Дедлайн задачи истёк!', `«${task.title}» — время вышло.`, true);
+        }
+    });
+
+    // 3. Дедлайны целей (дата наступила, конец дня прошёл)
+    goals.forEach(goal => {
+        if (!goal.deadline || goal.completed || goal.deadlineNotified) return;
+        const endOfDay = new Date(goal.deadline + 'T23:59:59');
+        if (endOfDay <= now) {
+            goal.deadlineNotified = true;
+            changed = true;
+            showNotification('🎯 Дедлайн цели истёк!', `«${goal.title}» — срок вышел.`, true);
+        }
+    });
+
+    if (changed) saveData();
+}
+
+setInterval(checkRemindersAndDeadlines, 20000);
+// Проверка сразу при загрузке страницы
+setTimeout(checkRemindersAndDeadlines, 2000);
     if (!('Notification' in window)) {
         alert('Ваш браузер не поддерживает уведомления');
         return;

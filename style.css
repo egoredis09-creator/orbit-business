@@ -344,4 +344,46 @@ header p { color: #aaaaaa; margin-bottom: 25px; }
     .matrix-grid { grid-template-columns: 1fr; }
     .add-container input[type="text"] { min-width: 100%; }
     .sidebar-footer { display: none; }
+}.sound-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #ccc;
+    cursor: pointer;
+}
+
+.sound-toggle input {
+    width: 16px;
+    height: 16px;
+    accent-color: #4da6ff;
+    cursor: pointer;
+}
+
+/* Всплывающее уведомление на сайте */
+.deadline-toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #2a1a1a;
+    border: 1px solid #ff4d4d;
+    color: #fff;
+    padding: 14px 18px;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    z-index: 2000;
+    max-width: 340px;
+    animation: slideIn 0.3s ease;
+}
+
+.deadline-toast strong {
+    display: block;
+    color: #ff8080;
+    margin-bottom: 4px;
+}
+
+@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
 }
