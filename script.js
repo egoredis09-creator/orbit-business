@@ -700,7 +700,7 @@ setTimeout(checkRemindersAndDeadlines, 2000);
             alert('Уведомления не разрешены. Будут всплывающие окна на странице.');
         }
     });
-});
+;
 
 function beep() {
     try {
