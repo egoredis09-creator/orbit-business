@@ -71,23 +71,51 @@
 
         <!-- КАЛЕНДАРЬ -->
         <div id="calendar" class="page">
-            <header>
-                <h1>Календарь</h1>
-                <p>Все дедлайны, цели и задачи по датам.</p>
-            </header>
+            <div class="cal-layout">
+                <!-- Левая панель как в Apple Calendar -->
+                <aside class="cal-sidebar">
+                    <div class="cal-sidebar-section">
+                        <h4>Проекты</h4>
+                        <ul id="cal-project-list" class="cal-cat-list"></ul>
+                    </div>
+                    <div class="cal-sidebar-section">
+                        <h4>Категории</h4>
+                        <ul class="cal-cat-list">
+                            <li class="cal-cat-item active" data-cal-type="task">
+                                <span class="cal-dot dot-task"></span> Задачи
+                            </li>
+                            <li class="cal-cat-item active" data-cal-type="goal">
+                                <span class="cal-dot dot-goal"></span> Цели
+                            </li>
+                            <li class="cal-cat-item active" data-cal-type="project">
+                                <span class="cal-dot dot-project"></span> Проекты
+                            </li>
+                        </ul>
+                    </div>
+                    <button id="cal-add-global-btn" class="action-btn cal-add-global-btn">+ Добавить на сегодня</button>
+                </aside>
 
-            <div class="calendar-controls">
-                <button id="cal-prev" class="action-btn small-cal-btn">‹ Предыдущий</button>
-                <h2 id="cal-month-label">Месяц</h2>
-                <button id="cal-next" class="action-btn small-cal-btn">Следующий ›</button>
-                <button id="cal-today" class="small-btn cal-today-btn">Сегодня</button>
+                <!-- Основная сетка -->
+                <section class="cal-main">
+                    <div class="cal-toolbar">
+                        <div class="cal-title-wrap">
+                            <h1 id="cal-month-label">Месяц Год</h1>
+                        </div>
+                        <div class="cal-nav-btns">
+                            <button id="cal-prev" class="cal-nav-btn">‹</button>
+                            <button id="cal-today" class="cal-nav-btn cal-today-btn">Сегодня</button>
+                            <button id="cal-next" class="cal-nav-btn">›</button>
+                        </div>
+                    </div>
+
+                    <div class="cal-board">
+                        <div class="calendar-weekdays">
+                            <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+                        </div>
+                        <div id="calendar-grid" class="calendar-grid"></div>
+                    </div>
+                </section>
             </div>
-
-            <div class="calendar-weekdays">
-                <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
-            </div>
-
-            <div id="calendar-grid" class="calendar-grid"></div>
         </div>
 
         <!-- ПРОЕКТЫ -->
@@ -100,6 +128,7 @@
             <div class="add-container">
                 <input type="text" id="project-input" placeholder="Название проекта (например, ORBIT BUSINESS)">
                 <input type="text" id="project-desc" placeholder="Краткое описание (необязательно)">
+                <input type="date" id="project-deadline" title="Целевая дата / дедлайн">
                 <button id="add-project-btn">Добавить проект</button>
             </div>
 

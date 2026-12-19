@@ -131,6 +131,14 @@ function renderProjects() {
             left.appendChild(desc);
         }
 
+        if (project.deadline) {
+            const badge = document.createElement('span');
+            const overdue = new Date(project.deadline + 'T23:59:59') < new Date();
+            badge.className = 'badge ' + (overdue ? 'badge-overdue' : 'badge-deadline');
+            badge.textContent = 'Дата: ' + project.deadline;
+            left.appendChild(badge);
+        }
+
         const goalsCount = goals.filter(g => g.projectId === project.id).length;
         const tasksCount = tasks.filter(t => t.projectId === project.id && !t.completed).length;
 
@@ -412,6 +420,8 @@ function renderArchive() {
 
 // ===================== КАЛЕНДАРЬ =====================
 let currentCalDate = new Date();
+let calFilterProjectId = 'all';
+const calVisibleTypes = { task: true, goal: true, project: true };
 
 function toDateStr(dateObj) {
     const y = dateObj.getFullYear();
@@ -420,10 +430,46 @@ function toDateStr(dateObj) {
     return `${y}-${m}-${d}`;
 }
 
+function renderCalendarSidebar() {
+    const projectList = document.getElementById('cal-project-list');
+    if (!projectList) return;
+    projectList.innerHTML = '';
+
+    const allLi = document.createElement('li');
+    allLi.className = 'cal-cat-item' + (calFilterProjectId === 'all' ? ' active' : '');
+    allLi.innerHTML = `<span class="cal-dot" style="background:#8e8e93"></span> Все проекты`;
+    allLi.addEventListener('click', () => {
+        calFilterProjectId = 'all';
+        renderCalendar();
+    });
+    projectList.appendChild(allLi);
+
+    projects.forEach((p, idx) => {
+        const colors = ['#0a84ff', '#5e5ce6', '#bf5af2', '#ff375f', '#30d158', '#64d2ff', '#ff9f0a'];
+        const color = colors[idx % colors.length];
+        const li = document.createElement('li');
+        li.className = 'cal-cat-item' + (calFilterProjectId === p.id ? ' active' : '');
+        li.innerHTML = `<span class="cal-dot" style="background:${color}"></span> ${p.name}`;
+        li.addEventListener('click', () => {
+            calFilterProjectId = (calFilterProjectId === p.id) ? 'all' : p.id;
+            renderCalendar();
+        });
+        projectList.appendChild(li);
+    });
+
+    document.querySelectorAll('[data-cal-type]').forEach(el => {
+        const type = el.dataset.calType;
+        el.classList.toggle('active', calVisibleTypes[type]);
+        el.classList.toggle('inactive', !calVisibleTypes[type]);
+    });
+}
+
 function renderCalendar() {
     const grid = document.getElementById('calendar-grid');
     const label = document.getElementById('cal-month-label');
     if (!grid || !label) return;
+
+    renderCalendarSidebar();
 
     const year = currentCalDate.getFullYear();
     const month = currentCalDate.getMonth();
@@ -445,20 +491,17 @@ function renderCalendar() {
 
     const todayStr = toDateStr(new Date());
 
-    // пустые дни в начале (из прошлого месяца)
     for (let i = startWeekday - 1; i >= 0; i--) {
         const d = daysInPrevMonth - i;
         const dateObj = new Date(year, month - 1, d);
         grid.appendChild(buildCalendarDay(dateObj, true, todayStr));
     }
 
-    // дни текущего месяца
     for (let d = 1; d <= daysInMonth; d++) {
         const dateObj = new Date(year, month, d);
         grid.appendChild(buildCalendarDay(dateObj, false, todayStr));
     }
 
-    // добиваем до конца недели (или до 35/42 ячеек)
     const totalCells = grid.children.length;
     const remainder = totalCells % 7;
     const tail = remainder === 0 ? 0 : 7 - remainder;
@@ -479,143 +522,210 @@ function buildCalendarDay(dateObj, isOtherMonth, todayStr) {
     header.className = 'cal-day-header';
 
     const num = document.createElement('span');
-    num.className = 'cal-day-number';
+    num.className = 'cal-day-num';
     num.textContent = dateObj.getDate();
 
     const addBtn = document.createElement('button');
     addBtn.className = 'cal-add-btn';
     addBtn.textContent = '+';
-    addBtn.title = 'Добавить задачу на этот день';
+    addBtn.title = 'Добавить задачу / цель / проект на этот день';
     addBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        openQuickTaskModal(dateStr);
+        openQuickAddModal(dateStr);
     });
 
     header.appendChild(num);
     header.appendChild(addBtn);
     dayEl.appendChild(header);
 
-    const itemsWrap = document.createElement('div');
-    itemsWrap.className = 'cal-items';
+    const eventsWrap = document.createElement('div');
+    eventsWrap.className = 'cal-events';
 
-    // задачи на этот день
-    const dayTasks = tasks
-        .filter(t => t.deadline && t.deadline.slice(0, 10) === dateStr)
-        .sort((a, b) => {
-            if (a.completed !== b.completed) return a.completed ? 1 : -1;
-            return (a.deadline || '').localeCompare(b.deadline || '');
-        });
+    // Фильтрация по проекту и типам
+    const matchProject = (itemProjectId) => calFilterProjectId === 'all' || itemProjectId === calFilterProjectId;
 
-    // цели на этот день
-    const dayGoals = goals
-        .filter(g => g.deadline === dateStr)
-        .sort((a, b) => {
-            if (a.completed !== b.completed) return a.completed ? 1 : -1;
-            return 0;
-        });
+    // 1. Проекты с датой
+    const dayProjects = calVisibleTypes.project ? projects.filter(p => {
+        if (p.deadline !== dateStr) return false;
+        if (calFilterProjectId !== 'all' && p.id !== calFilterProjectId) return false;
+        return true;
+    }) : [];
 
-    const maxVisible = 4;
+    // 2. Цели с дедлайном
+    const dayGoals = calVisibleTypes.goal ? goals.filter(g => {
+        if (g.deadline !== dateStr) return false;
+        return matchProject(g.projectId);
+    }) : [];
+
+    // 3. Задачи с дедлайном
+    const dayTasks = calVisibleTypes.task ? tasks.filter(t => {
+        if (!t.deadline || t.deadline.slice(0, 10) !== dateStr) return false;
+        return matchProject(t.projectId);
+    }).sort((a, b) => (a.deadline || '').localeCompare(b.deadline || '')) : [];
+
     const allItems = [
+        ...dayProjects.map(p => ({ kind: 'project', obj: p })),
         ...dayGoals.map(g => ({ kind: 'goal', obj: g })),
         ...dayTasks.map(t => ({ kind: 'task', obj: t }))
     ];
 
+    // Сортировка: незавершённые сверху
+    allItems.sort((a, b) => {
+        const aDone = a.obj.completed ? 1 : 0;
+        const bDone = b.obj.completed ? 1 : 0;
+        return aDone - bDone;
+    });
+
+    const maxVisible = 4;
+
     allItems.slice(0, maxVisible).forEach(entry => {
-        if (entry.kind === 'goal') {
-            const g = entry.obj;
-            const item = document.createElement('div');
-            item.className = 'cal-item cal-goal' + (g.completed ? ' done' : '');
-            item.title = `Цель: ${g.title}`;
+        const obj = entry.obj;
+        const el = document.createElement('div');
+        el.classList.add('cal-event');
 
+        if (entry.kind === 'project') {
+            el.classList.add('type-project');
+            el.innerHTML = `<span class="cal-event-text">📁 ${obj.name}</span>`;
+            el.title = `Проект: ${obj.name}`;
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openEditProject(obj.id);
+            });
+        } else if (entry.kind === 'goal') {
+            el.classList.add('type-goal');
+            if (obj.completed) el.classList.add('done');
             const check = document.createElement('span');
-            check.className = 'cal-check';
-            check.textContent = g.completed ? '✓' : '○';
+            check.className = 'cal-event-check';
+            check.textContent = obj.completed ? '✓' : '○';
             check.addEventListener('click', (e) => {
                 e.stopPropagation();
-                g.completed = !g.completed;
+                obj.completed = !obj.completed;
                 saveData();
                 renderAll();
             });
-
             const txt = document.createElement('span');
-            txt.className = 'cal-item-text';
-            txt.textContent = '🎯 ' + g.title;
-
-            item.appendChild(check);
-            item.appendChild(txt);
-
-            item.addEventListener('click', () => openEditGoal(g.id));
-            itemsWrap.appendChild(item);
+            txt.className = 'cal-event-text';
+            txt.textContent = '🎯 ' + obj.title;
+            el.appendChild(check);
+            el.appendChild(txt);
+            el.title = `Цель: ${obj.title}`;
+            el.addEventListener('click', () => openEditGoal(obj.id));
         } else {
-            const t = entry.obj;
-            const q = t.quadrant || 'q2';
-            const item = document.createElement('div');
-            item.className = `cal-item ${q}` + (t.completed ? ' done' : '');
-            const time = t.deadline && t.deadline.includes('T') ? t.deadline.slice(11, 16) : '';
-            item.title = `${time ? time + ' ' : ''}${t.title}`;
-
+            const q = obj.quadrant || 'q2';
+            el.classList.add(q);
+            if (obj.completed) el.classList.add('done');
+            const time = obj.deadline && obj.deadline.includes('T') ? obj.deadline.slice(11, 16) : '';
             const check = document.createElement('span');
-            check.className = 'cal-check';
-            check.textContent = t.completed ? '✓' : '○';
+            check.className = 'cal-event-check';
+            check.textContent = obj.completed ? '✓' : '○';
             check.addEventListener('click', (e) => {
                 e.stopPropagation();
-                t.completed = !t.completed;
+                obj.completed = !obj.completed;
                 saveData();
                 renderAll();
             });
-
             const txt = document.createElement('span');
-            txt.className = 'cal-item-text';
-            txt.textContent = (time ? time + ' ' : '') + t.title;
-
-            item.appendChild(check);
-            item.appendChild(txt);
-
-            item.addEventListener('click', () => openEditTask(t.id));
-            itemsWrap.appendChild(item);
+            txt.className = 'cal-event-text';
+            txt.textContent = (time ? time + ' ' : '') + obj.title;
+            el.appendChild(check);
+            el.appendChild(txt);
+            el.title = `${time ? time + ' ' : ''}${obj.title}`;
+            el.addEventListener('click', () => openEditTask(obj.id));
         }
+
+        eventsWrap.appendChild(el);
     });
 
     if (allItems.length > maxVisible) {
         const more = document.createElement('div');
         more.className = 'cal-more';
         more.textContent = `+ ещё ${allItems.length - maxVisible}`;
-        itemsWrap.appendChild(more);
+        eventsWrap.appendChild(more);
     }
 
-    dayEl.appendChild(itemsWrap);
+    dayEl.appendChild(eventsWrap);
     return dayEl;
 }
 
-// Быстрое создание задачи на дату из календаря
-function openQuickTaskModal(dateStr) {
+// Универсальное добавление из календаря (задача / цель / проект)
+function openQuickAddModal(dateStr) {
     const projOptions = projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
-    openModal(`Новая задача на ${dateStr}`, `
-        <input id="quick-task-title" placeholder="Что нужно сделать?">
-        <input type="time" id="quick-task-time" value="12:00" title="Время">
-        <select id="quick-task-project"><option value="">Без проекта</option>${projOptions}</select>
-        <select id="quick-task-quadrant">
-            <option value="q1">🔴 Срочно и важно</option>
-            <option value="q2" selected>🟡 Важно, но не срочно</option>
-            <option value="q3">🟢 Срочно, но не важно</option>
-            <option value="q4">⚪ Не срочно и не важно</option>
-        </select>
-    `, () => {
-        const title = document.getElementById('quick-task-title').value.trim();
-        if (!title) return alert('Введите название задачи');
-        const time = document.getElementById('quick-task-time').value || '12:00';
-        const projectId = document.getElementById('quick-task-project').value || null;
-        const quadrant = document.getElementById('quick-task-quadrant').value;
 
-        tasks.push({
-            id: uid(), title, projectId, goalId: null, quadrant,
-            deadline: `${dateStr}T${time}`, reminder: null,
-            completed: false, notified: false, createdAt: Date.now()
-        });
+    openModal(`Добавить на ${dateStr}`, `
+        <label>Что добавляем?</label>
+        <select id="quick-type">
+            <option value="task">✅ Задача</option>
+            <option value="goal">🎯 Цель</option>
+            <option value="project">📁 Проект</option>
+        </select>
+
+        <label>Название</label>
+        <input id="quick-title" placeholder="Введите название...">
+
+        <div id="quick-fields-task">
+            <label>Время (для задачи)</label>
+            <input type="time" id="quick-time" value="12:00">
+            <label>Проект</label>
+            <select id="quick-task-project"><option value="">Без проекта</option>${projOptions}</select>
+            <label>Квадрант</label>
+            <select id="quick-quadrant">
+                <option value="q1">🔴 Срочно и важно</option>
+                <option value="q2" selected>🟡 Важно, но не срочно</option>
+                <option value="q3">🟢 Срочно, но не важно</option>
+                <option value="q4">⚪ Не срочно и не важно</option>
+            </select>
+        </div>
+
+        <div id="quick-fields-goal" style="display:none;">
+            <label>Проект</label>
+            <select id="quick-goal-project"><option value="">Без проекта</option>${projOptions}</select>
+        </div>
+
+        <div id="quick-fields-project" style="display:none;">
+            <label>Описание проекта</label>
+            <input id="quick-project-desc" placeholder="Необязательно">
+        </div>
+    `, () => {
+        const type = document.getElementById('quick-type').value;
+        const title = document.getElementById('quick-title').value.trim();
+        if (!title) return alert('Введите название');
+
+        if (type === 'task') {
+            const time = document.getElementById('quick-time').value || '12:00';
+            const projectId = document.getElementById('quick-task-project').value || null;
+            const quadrant = document.getElementById('quick-quadrant').value;
+            tasks.push({
+                id: uid(), title, projectId, goalId: null, quadrant,
+                deadline: `${dateStr}T${time}`, reminder: null,
+                completed: false, notified: false, createdAt: Date.now()
+            });
+        } else if (type === 'goal') {
+            const projectId = document.getElementById('quick-goal-project').value || null;
+            goals.push({
+                id: uid(), title, projectId, deadline: dateStr, completed: false
+            });
+        } else if (type === 'project') {
+            const desc = document.getElementById('quick-project-desc').value.trim();
+            projects.push({
+                id: uid(), name: title, desc, deadline: dateStr, createdAt: Date.now()
+            });
+        }
+
         saveData();
         renderAll();
         closeModal();
     });
+
+    // Показать/скрыть нужные поля
+    const typeSel = document.getElementById('quick-type');
+    if (typeSel) {
+        typeSel.addEventListener('change', () => {
+            const v = typeSel.value;
+            document.getElementById('quick-fields-task').style.display = v === 'task' ? 'block' : 'none';
+            document.getElementById('quick-fields-goal').style.display = v === 'goal' ? 'block' : 'none';
+            document.getElementById('quick-fields-project').style.display = v === 'project' ? 'block' : 'none';
+        });
+    }
 }
 
 const calPrev = document.getElementById('cal-prev');
@@ -634,6 +744,19 @@ const calToday = document.getElementById('cal-today');
 if (calToday) calToday.addEventListener('click', () => {
     currentCalDate = new Date();
     renderCalendar();
+});
+
+const calAddGlobal = document.getElementById('cal-add-global-btn');
+if (calAddGlobal) calAddGlobal.addEventListener('click', () => {
+    openQuickAddModal(toDateStr(new Date()));
+});
+
+document.querySelectorAll('[data-cal-type]').forEach(el => {
+    el.addEventListener('click', () => {
+        const type = el.dataset.calType;
+        calVisibleTypes[type] = !calVisibleTypes[type];
+        renderCalendar();
+    });
 });
 
 // ===================== ГЛАВНАЯ =====================
@@ -826,13 +949,18 @@ function openEditProject(id) {
     const project = projects.find(p => p.id === id);
     if (!project) return;
     openModal('Редактировать проект', `
+        <label>Название</label>
         <input id="edit-name" value="${project.name.replace(/"/g, '&quot;')}" placeholder="Название">
+        <label>Описание</label>
         <input id="edit-desc" value="${(project.desc || '').replace(/"/g, '&quot;')}" placeholder="Описание">
+        <label>Дедлайн / целевая дата</label>
+        <input type="date" id="edit-deadline" value="${project.deadline || ''}">
     `, () => {
         const newName = document.getElementById('edit-name').value.trim();
         if (!newName) return alert('Название не может быть пустым');
         project.name = newName;
         project.desc = document.getElementById('edit-desc').value.trim();
+        project.deadline = document.getElementById('edit-deadline').value || null;
         saveData();
         renderAll();
         closeModal();
@@ -846,8 +974,11 @@ function openEditGoal(id) {
         `<option value="${p.id}" ${goal.projectId === p.id ? 'selected' : ''}>${p.name}</option>`
     ).join('');
     openModal('Редактировать цель', `
+        <label>Название цели</label>
         <input id="edit-title" value="${goal.title.replace(/"/g, '&quot;')}">
+        <label>Проект</label>
         <select id="edit-project"><option value="">Без проекта</option>${projOptions}</select>
+        <label>Дедлайн</label>
         <input type="date" id="edit-deadline" value="${goal.deadline || ''}">
     `, () => {
         const newTitle = document.getElementById('edit-title').value.trim();
@@ -868,17 +999,20 @@ function openEditTask(id) {
         `<option value="${p.id}" ${task.projectId === p.id ? 'selected' : ''}>${p.name}</option>`
     ).join('');
     openModal('Редактировать задачу', `
+        <label>Название задачи</label>
         <input id="edit-title" value="${task.title.replace(/"/g, '&quot;')}">
+        <label>Проект</label>
         <select id="edit-project"><option value="">Без проекта</option>${projOptions}</select>
+        <label>Квадрант</label>
         <select id="edit-quadrant">
             <option value="q1" ${task.quadrant === 'q1' ? 'selected' : ''}>🔴 Срочно и важно</option>
             <option value="q2" ${task.quadrant === 'q2' ? 'selected' : ''}>🟡 Важно, но не срочно</option>
             <option value="q3" ${task.quadrant === 'q3' ? 'selected' : ''}>🟢 Срочно, но не важно</option>
             <option value="q4" ${task.quadrant === 'q4' ? 'selected' : ''}>⚪ Не срочно и не важно</option>
         </select>
-        <label style="font-size:12px;color:#aaa;">Дедлайн:</label>
+        <label>Дедлайн</label>
         <input type="datetime-local" id="edit-deadline" value="${task.deadline || ''}">
-        <label style="font-size:12px;color:#aaa;">Напоминание:</label>
+        <label>Напоминание</label>
         <input type="datetime-local" id="edit-reminder" value="${task.reminder || ''}">
     `, () => {
         const newTitle = document.getElementById('edit-title').value.trim();
@@ -900,13 +1034,21 @@ const addProjectBtn = document.getElementById('add-project-btn');
 if (addProjectBtn) addProjectBtn.addEventListener('click', () => {
     const nameInput = document.getElementById('project-input');
     const descInput = document.getElementById('project-desc');
+    const deadlineInput = document.getElementById('project-deadline');
     const name = nameInput.value.trim();
     if (!name) return alert('Введите название проекта');
-    projects.push({ id: uid(), name, desc: descInput.value.trim(), createdAt: Date.now() });
+    projects.push({
+        id: uid(),
+        name,
+        desc: descInput.value.trim(),
+        deadline: deadlineInput ? (deadlineInput.value || null) : null,
+        createdAt: Date.now()
+    });
     saveData();
     renderAll();
     nameInput.value = '';
     descInput.value = '';
+    if (deadlineInput) deadlineInput.value = '';
 });
 
 const addGoalBtn = document.getElementById('add-goal-btn');
