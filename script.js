@@ -20,6 +20,12 @@ function uid() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
 
+function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+}
+
 // ===================== НАВИГАЦИЯ =====================
 function switchPage(target) {
     document.querySelectorAll('.nav-item').forEach(n => {
@@ -464,6 +470,96 @@ function renderCalendarSidebar() {
     });
 }
 
+function renderUnscheduledTasks() {
+    const list = document.getElementById('cal-unscheduled-list');
+    const countEl = document.getElementById('cal-unscheduled-count');
+    if (!list) return;
+
+    const unscheduled = tasks.filter(t => !t.deadline || String(t.deadline).trim() === '');
+    if (countEl) countEl.textContent = `(${unscheduled.length})`;
+    list.innerHTML = '';
+
+    if (unscheduled.length === 0) {
+        list.innerHTML = '<li style="opacity:0.55;cursor:default;font-size:13px;">Все задачи уже распределены по датам 🎉</li>';
+        return;
+    }
+
+    unscheduled.forEach(task => {
+        const li = document.createElement('li');
+        const project = projects.find(p => p.id === task.projectId);
+
+        const left = document.createElement('div');
+        left.className = 'item-left';
+        left.style.cursor = 'default';
+
+        const check = document.createElement('span');
+        check.style.cursor = 'pointer';
+        check.textContent = task.completed ? '✅' : '⬜';
+        check.addEventListener('click', (e) => {
+            e.stopPropagation();
+            task.completed = !task.completed;
+            saveData();
+            renderAll();
+        });
+
+        const title = document.createElement('span');
+        title.className = 'task-text';
+        title.style.cursor = 'pointer';
+        title.textContent = task.title;
+        title.addEventListener('click', () => openEditTask(task.id));
+
+        const q = task.quadrant || 'q2';
+        const qBadge = document.createElement('span');
+        qBadge.className = 'badge';
+        qBadge.textContent = q === 'q1' ? '🔴 Важно' : q === 'q2' ? '🟡 Средне' : q === 'q3' ? '🟢 Рутина' : '⚪ Потом';
+
+        left.appendChild(check);
+        left.appendChild(title);
+        left.appendChild(qBadge);
+        if (project) {
+            const pb = document.createElement('span');
+            pb.className = 'badge badge-project';
+            pb.textContent = project.name;
+            left.appendChild(pb);
+        }
+
+        const controls = document.createElement('div');
+        controls.className = 'cal-unscheduled-controls';
+
+        const dateInput = document.createElement('input');
+        dateInput.type = 'date';
+        dateInput.value = toDateStr(new Date());
+
+        const applyBtn = document.createElement('button');
+        applyBtn.className = 'action-btn';
+        applyBtn.textContent = 'На дату';
+        applyBtn.addEventListener('click', () => {
+            if (!dateInput.value) return alert('Выбери дату');
+            task.deadline = `${dateInput.value}T12:00`;
+            saveData();
+            renderAll();
+        });
+
+        const todayBtn = document.createElement('button');
+        todayBtn.className = 'small-btn';
+        todayBtn.style.width = 'auto';
+        todayBtn.textContent = 'Сегодня';
+        todayBtn.addEventListener('click', () => {
+            task.deadline = `${toDateStr(new Date())}T12:00`;
+            saveData();
+            renderAll();
+        });
+
+        controls.appendChild(dateInput);
+        controls.appendChild(applyBtn);
+        controls.appendChild(todayBtn);
+
+        li.appendChild(left);
+        li.appendChild(controls);
+        list.appendChild(li);
+    });
+}
+
 function renderCalendar() {
     const grid = document.getElementById('calendar-grid');
     const label = document.getElementById('cal-month-label');
@@ -483,8 +579,8 @@ function renderCalendar() {
     grid.innerHTML = '';
 
     const firstDay = new Date(year, month, 1);
-    let startWeekday = firstDay.getDay(); // 0 = Вс
-    startWeekday = (startWeekday + 6) % 7; // Пн = 0
+    let startWeekday = firstDay.getDay();
+    startWeekday = (startWeekday + 6) % 7;
 
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const daysInPrevMonth = new Date(year, month, 0).getDate();
@@ -509,6 +605,8 @@ function renderCalendar() {
         const dateObj = new Date(year, month + 1, d);
         grid.appendChild(buildCalendarDay(dateObj, true, todayStr));
     }
+
+    renderUnscheduledTasks();
 }
 
 function buildCalendarDay(dateObj, isOtherMonth, todayStr) {
@@ -541,27 +639,27 @@ function buildCalendarDay(dateObj, isOtherMonth, todayStr) {
     const eventsWrap = document.createElement('div');
     eventsWrap.className = 'cal-events';
 
-    // Фильтрация по проекту и типам
     const matchProject = (itemProjectId) => calFilterProjectId === 'all' || itemProjectId === calFilterProjectId;
 
-    // 1. Проекты с датой
     const dayProjects = calVisibleTypes.project ? projects.filter(p => {
         if (p.deadline !== dateStr) return false;
         if (calFilterProjectId !== 'all' && p.id !== calFilterProjectId) return false;
         return true;
     }) : [];
 
-    // 2. Цели с дедлайном
     const dayGoals = calVisibleTypes.goal ? goals.filter(g => {
         if (g.deadline !== dateStr) return false;
         return matchProject(g.projectId);
     }) : [];
 
-    // 3. Задачи с дедлайном
     const dayTasks = calVisibleTypes.task ? tasks.filter(t => {
-        if (!t.deadline || t.deadline.slice(0, 10) !== dateStr) return false;
+        const d = t.deadline ? String(t.deadline).slice(0, 10) : '';
+        if (d !== dateStr) return false;
         return matchProject(t.projectId);
-    }).sort((a, b) => (a.deadline || '').localeCompare(b.deadline || '')) : [];
+    }).sort((a, b) => {
+        if (a.completed !== b.completed) return a.completed ? 1 : -1;
+        return (a.deadline || '').localeCompare(b.deadline || '');
+    }) : [];
 
     const allItems = [
         ...dayProjects.map(p => ({ kind: 'project', obj: p })),
@@ -569,14 +667,13 @@ function buildCalendarDay(dateObj, isOtherMonth, todayStr) {
         ...dayTasks.map(t => ({ kind: 'task', obj: t }))
     ];
 
-    // Сортировка: незавершённые сверху
     allItems.sort((a, b) => {
         const aDone = a.obj.completed ? 1 : 0;
         const bDone = b.obj.completed ? 1 : 0;
         return aDone - bDone;
     });
 
-    const maxVisible = 4;
+    const maxVisible = 6;
 
     allItems.slice(0, maxVisible).forEach(entry => {
         const obj = entry.obj;
@@ -585,7 +682,7 @@ function buildCalendarDay(dateObj, isOtherMonth, todayStr) {
 
         if (entry.kind === 'project') {
             el.classList.add('type-project');
-            el.innerHTML = `<span class="cal-event-text">📁 ${obj.name}</span>`;
+            el.innerHTML = `<span class="cal-event-text">📁 ${escapeHtml(obj.name)}</span>`;
             el.title = `Проект: ${obj.name}`;
             el.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -639,7 +736,12 @@ function buildCalendarDay(dateObj, isOtherMonth, todayStr) {
     if (allItems.length > maxVisible) {
         const more = document.createElement('div');
         more.className = 'cal-more';
+        more.style.cursor = 'pointer';
         more.textContent = `+ ещё ${allItems.length - maxVisible}`;
+        more.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openDayDetailsModal(dateStr, allItems);
+        });
         eventsWrap.appendChild(more);
     }
 
@@ -647,9 +749,47 @@ function buildCalendarDay(dateObj, isOtherMonth, todayStr) {
     return dayEl;
 }
 
-// Универсальное добавление из календаря (задача / цель / проект)
+function openDayDetailsModal(dateStr, allItems) {
+    const html = allItems.map(entry => {
+        const obj = entry.obj;
+        if (entry.kind === 'task') {
+            const q = obj.quadrant || 'q2';
+            const dot = q === 'q1' ? '🔴' : q === 'q2' ? '🟡' : q === 'q3' ? '🟢' : '⚪';
+            return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+                <span>${obj.completed ? '✅' : dot}</span>
+                <span style="flex:1;${obj.completed ? 'text-decoration:line-through;opacity:0.6;' : ''}">${escapeHtml(obj.title)}</span>
+                <button class="task-archive-btn day-open-task" data-id="${obj.id}">✎</button>
+            </div>`;
+        } else if (entry.kind === 'goal') {
+            return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+                <span>${obj.completed ? '✅' : '🎯'}</span>
+                <span style="flex:1;${obj.completed ? 'text-decoration:line-through;opacity:0.6;' : ''}">${escapeHtml(obj.title)}</span>
+                <button class="task-archive-btn day-open-goal" data-id="${obj.id}">✎</button>
+            </div>`;
+        } else {
+            return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+                <span>📁</span>
+                <span style="flex:1;">${escapeHtml(obj.name)}</span>
+                <button class="task-archive-btn day-open-project" data-id="${obj.id}">✎</button>
+            </div>`;
+        }
+    }).join('');
+
+    openModal(`События на ${dateStr}`, `<div>${html || 'Нет событий'}</div>`, () => closeModal());
+
+    setTimeout(() => {
+        document.querySelectorAll('.day-open-task').forEach(b => b.addEventListener('click', () => { closeModal(); openEditTask(b.dataset.id); }));
+        document.querySelectorAll('.day-open-goal').forEach(b => b.addEventListener('click', () => { closeModal(); openEditGoal(b.dataset.id); }));
+        document.querySelectorAll('.day-open-project').forEach(b => b.addEventListener('click', () => { closeModal(); openEditProject(b.dataset.id); }));
+    }, 0);
+}
+
 function openQuickAddModal(dateStr) {
     const projOptions = projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+    const unscheduledOpts = tasks
+        .filter(t => !t.deadline || String(t.deadline).trim() === '')
+        .map(t => `<option value="${t.id}">${escapeHtml(t.title)}</option>`)
+        .join('');
 
     openModal(`Добавить на ${dateStr}`, `
         <label>Что добавляем?</label>
@@ -659,14 +799,22 @@ function openQuickAddModal(dateStr) {
             <option value="project">📁 Проект</option>
         </select>
 
-        <label>Название</label>
-        <input id="quick-title" placeholder="Введите название...">
-
         <div id="quick-fields-task">
-            <label>Время (для задачи)</label>
+            <label>Выбрать существующую задачу без даты (необязательно)</label>
+            <select id="quick-existing-task">
+                <option value="">— Создать новую задачу —</option>
+                ${unscheduledOpts}
+            </select>
+
+            <label>Название новой задачи</label>
+            <input id="quick-title" placeholder="Введите название...">
+
+            <label>Время</label>
             <input type="time" id="quick-time" value="12:00">
+
             <label>Проект</label>
             <select id="quick-task-project"><option value="">Без проекта</option>${projOptions}</select>
+
             <label>Квадрант</label>
             <select id="quick-quadrant">
                 <option value="q1">🔴 Срочно и важно</option>
@@ -677,38 +825,58 @@ function openQuickAddModal(dateStr) {
         </div>
 
         <div id="quick-fields-goal" style="display:none;">
+            <label>Название цели</label>
+            <input id="quick-goal-title" placeholder="Введите цель...">
+
             <label>Проект</label>
             <select id="quick-goal-project"><option value="">Без проекта</option>${projOptions}</select>
         </div>
 
         <div id="quick-fields-project" style="display:none;">
+            <label>Название проекта</label>
+            <input id="quick-project-name" placeholder="Введите название...">
+
             <label>Описание проекта</label>
             <input id="quick-project-desc" placeholder="Необязательно">
         </div>
     `, () => {
         const type = document.getElementById('quick-type').value;
-        const title = document.getElementById('quick-title').value.trim();
-        if (!title) return alert('Введите название');
+        const time = document.getElementById('quick-time').value || '12:00';
+        const quadrant = document.getElementById('quick-quadrant').value;
 
         if (type === 'task') {
-            const time = document.getElementById('quick-time').value || '12:00';
+            const existingId = document.getElementById('quick-existing-task').value;
+            if (existingId) {
+                const ex = tasks.find(t => t.id === existingId);
+                if (ex) {
+                    ex.deadline = `${dateStr}T${time}`;
+                    if (quadrant) ex.quadrant = quadrant;
+                    ex.completed = false;
+                    saveData();
+                    renderAll();
+                    closeModal();
+                    return;
+                }
+            }
+
+            const title = document.getElementById('quick-title').value.trim();
+            if (!title) return alert('Введите название задачи');
             const projectId = document.getElementById('quick-task-project').value || null;
-            const quadrant = document.getElementById('quick-quadrant').value;
             tasks.push({
                 id: uid(), title, projectId, goalId: null, quadrant,
                 deadline: `${dateStr}T${time}`, reminder: null,
                 completed: false, notified: false, createdAt: Date.now()
             });
         } else if (type === 'goal') {
+            const title = document.getElementById('quick-goal-title').value.trim();
+            if (!title) return alert('Введите название цели');
             const projectId = document.getElementById('quick-goal-project').value || null;
-            goals.push({
-                id: uid(), title, projectId, deadline: dateStr, completed: false
-            });
-        } else if (type === 'project') {
+            goals.push({ id: uid(), title, projectId, deadline: dateStr, completed: false });
+        } else {
+            const name = document.getElementById('quick-project-name').value.trim();
+            if (!name) return alert('Введите название проекта');
             const desc = document.getElementById('quick-project-desc').value.trim();
-            projects.push({
-                id: uid(), name: title, desc, deadline: dateStr, createdAt: Date.now()
-            });
+            projects.push({ id: uid(), name, desc, deadline: dateStr, createdAt: Date.now() });
         }
 
         saveData();
@@ -716,7 +884,6 @@ function openQuickAddModal(dateStr) {
         closeModal();
     });
 
-    // Показать/скрыть нужные поля
     const typeSel = document.getElementById('quick-type');
     if (typeSel) {
         typeSel.addEventListener('change', () => {
