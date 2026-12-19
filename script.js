@@ -410,6 +410,232 @@ function renderArchive() {
     });
 }
 
+// ===================== КАЛЕНДАРЬ =====================
+let currentCalDate = new Date();
+
+function toDateStr(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
+
+function renderCalendar() {
+    const grid = document.getElementById('calendar-grid');
+    const label = document.getElementById('cal-month-label');
+    if (!grid || !label) return;
+
+    const year = currentCalDate.getFullYear();
+    const month = currentCalDate.getMonth();
+
+    const monthNames = [
+        'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+        'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+    ];
+    label.textContent = `${monthNames[month]} ${year}`;
+
+    grid.innerHTML = '';
+
+    const firstDay = new Date(year, month, 1);
+    let startWeekday = firstDay.getDay(); // 0 = Вс
+    startWeekday = (startWeekday + 6) % 7; // Пн = 0
+
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+    const todayStr = toDateStr(new Date());
+
+    // пустые дни в начале (из прошлого месяца)
+    for (let i = startWeekday - 1; i >= 0; i--) {
+        const d = daysInPrevMonth - i;
+        const dateObj = new Date(year, month - 1, d);
+        grid.appendChild(buildCalendarDay(dateObj, true, todayStr));
+    }
+
+    // дни текущего месяца
+    for (let d = 1; d <= daysInMonth; d++) {
+        const dateObj = new Date(year, month, d);
+        grid.appendChild(buildCalendarDay(dateObj, false, todayStr));
+    }
+
+    // добиваем до конца недели (или до 35/42 ячеек)
+    const totalCells = grid.children.length;
+    const remainder = totalCells % 7;
+    const tail = remainder === 0 ? 0 : 7 - remainder;
+    for (let d = 1; d <= tail; d++) {
+        const dateObj = new Date(year, month + 1, d);
+        grid.appendChild(buildCalendarDay(dateObj, true, todayStr));
+    }
+}
+
+function buildCalendarDay(dateObj, isOtherMonth, todayStr) {
+    const dateStr = toDateStr(dateObj);
+    const dayEl = document.createElement('div');
+    dayEl.className = 'calendar-day';
+    if (isOtherMonth) dayEl.classList.add('other-month');
+    if (dateStr === todayStr) dayEl.classList.add('today');
+
+    const header = document.createElement('div');
+    header.className = 'cal-day-header';
+
+    const num = document.createElement('span');
+    num.className = 'cal-day-number';
+    num.textContent = dateObj.getDate();
+
+    const addBtn = document.createElement('button');
+    addBtn.className = 'cal-add-btn';
+    addBtn.textContent = '+';
+    addBtn.title = 'Добавить задачу на этот день';
+    addBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openQuickTaskModal(dateStr);
+    });
+
+    header.appendChild(num);
+    header.appendChild(addBtn);
+    dayEl.appendChild(header);
+
+    const itemsWrap = document.createElement('div');
+    itemsWrap.className = 'cal-items';
+
+    // задачи на этот день
+    const dayTasks = tasks
+        .filter(t => t.deadline && t.deadline.slice(0, 10) === dateStr)
+        .sort((a, b) => {
+            if (a.completed !== b.completed) return a.completed ? 1 : -1;
+            return (a.deadline || '').localeCompare(b.deadline || '');
+        });
+
+    // цели на этот день
+    const dayGoals = goals
+        .filter(g => g.deadline === dateStr)
+        .sort((a, b) => {
+            if (a.completed !== b.completed) return a.completed ? 1 : -1;
+            return 0;
+        });
+
+    const maxVisible = 4;
+    const allItems = [
+        ...dayGoals.map(g => ({ kind: 'goal', obj: g })),
+        ...dayTasks.map(t => ({ kind: 'task', obj: t }))
+    ];
+
+    allItems.slice(0, maxVisible).forEach(entry => {
+        if (entry.kind === 'goal') {
+            const g = entry.obj;
+            const item = document.createElement('div');
+            item.className = 'cal-item cal-goal' + (g.completed ? ' done' : '');
+            item.title = `Цель: ${g.title}`;
+
+            const check = document.createElement('span');
+            check.className = 'cal-check';
+            check.textContent = g.completed ? '✓' : '○';
+            check.addEventListener('click', (e) => {
+                e.stopPropagation();
+                g.completed = !g.completed;
+                saveData();
+                renderAll();
+            });
+
+            const txt = document.createElement('span');
+            txt.className = 'cal-item-text';
+            txt.textContent = '🎯 ' + g.title;
+
+            item.appendChild(check);
+            item.appendChild(txt);
+
+            item.addEventListener('click', () => openEditGoal(g.id));
+            itemsWrap.appendChild(item);
+        } else {
+            const t = entry.obj;
+            const q = t.quadrant || 'q2';
+            const item = document.createElement('div');
+            item.className = `cal-item ${q}` + (t.completed ? ' done' : '');
+            const time = t.deadline && t.deadline.includes('T') ? t.deadline.slice(11, 16) : '';
+            item.title = `${time ? time + ' ' : ''}${t.title}`;
+
+            const check = document.createElement('span');
+            check.className = 'cal-check';
+            check.textContent = t.completed ? '✓' : '○';
+            check.addEventListener('click', (e) => {
+                e.stopPropagation();
+                t.completed = !t.completed;
+                saveData();
+                renderAll();
+            });
+
+            const txt = document.createElement('span');
+            txt.className = 'cal-item-text';
+            txt.textContent = (time ? time + ' ' : '') + t.title;
+
+            item.appendChild(check);
+            item.appendChild(txt);
+
+            item.addEventListener('click', () => openEditTask(t.id));
+            itemsWrap.appendChild(item);
+        }
+    });
+
+    if (allItems.length > maxVisible) {
+        const more = document.createElement('div');
+        more.className = 'cal-more';
+        more.textContent = `+ ещё ${allItems.length - maxVisible}`;
+        itemsWrap.appendChild(more);
+    }
+
+    dayEl.appendChild(itemsWrap);
+    return dayEl;
+}
+
+// Быстрое создание задачи на дату из календаря
+function openQuickTaskModal(dateStr) {
+    const projOptions = projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+    openModal(`Новая задача на ${dateStr}`, `
+        <input id="quick-task-title" placeholder="Что нужно сделать?">
+        <input type="time" id="quick-task-time" value="12:00" title="Время">
+        <select id="quick-task-project"><option value="">Без проекта</option>${projOptions}</select>
+        <select id="quick-task-quadrant">
+            <option value="q1">🔴 Срочно и важно</option>
+            <option value="q2" selected>🟡 Важно, но не срочно</option>
+            <option value="q3">🟢 Срочно, но не важно</option>
+            <option value="q4">⚪ Не срочно и не важно</option>
+        </select>
+    `, () => {
+        const title = document.getElementById('quick-task-title').value.trim();
+        if (!title) return alert('Введите название задачи');
+        const time = document.getElementById('quick-task-time').value || '12:00';
+        const projectId = document.getElementById('quick-task-project').value || null;
+        const quadrant = document.getElementById('quick-task-quadrant').value;
+
+        tasks.push({
+            id: uid(), title, projectId, goalId: null, quadrant,
+            deadline: `${dateStr}T${time}`, reminder: null,
+            completed: false, notified: false, createdAt: Date.now()
+        });
+        saveData();
+        renderAll();
+        closeModal();
+    });
+}
+
+const calPrev = document.getElementById('cal-prev');
+if (calPrev) calPrev.addEventListener('click', () => {
+    currentCalDate.setMonth(currentCalDate.getMonth() - 1);
+    renderCalendar();
+});
+
+const calNext = document.getElementById('cal-next');
+if (calNext) calNext.addEventListener('click', () => {
+    currentCalDate.setMonth(currentCalDate.getMonth() + 1);
+    renderCalendar();
+});
+
+const calToday = document.getElementById('cal-today');
+if (calToday) calToday.addEventListener('click', () => {
+    currentCalDate = new Date();
+    renderCalendar();
+});
+
 // ===================== ГЛАВНАЯ =====================
 function renderDashboard() {
     const pc = document.getElementById('project-count');
@@ -560,6 +786,7 @@ function renderAll() {
     renderProjects();
     renderGoals();
     renderTasks();
+    renderCalendar();
     renderDashboard();
     renderReviews();
     const searchInput = document.getElementById('global-search');
@@ -932,7 +1159,7 @@ if (microBtn) microBtn.addEventListener('click', () => {
     alert('✨ Создано 3 умных шага в жёлтом квадранте!');
 });
 
-// ===================== УМНАЯ СОРТИРОВКА (локальный ИИ) =====================
+// ===================== УМНАЯ СОРТИРОВКА =====================
 function smartSortTasks() {
     let changed = 0;
     const now = new Date();

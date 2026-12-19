@@ -13,6 +13,7 @@
         <nav>
             <ul>
                 <li class="nav-item active" data-target="dashboard">Главная</li>
+                <li class="nav-item" data-target="calendar">Календарь</li>
                 <li class="nav-item" data-target="projects">Проекты</li>
                 <li class="nav-item" data-target="goals">Цели</li>
                 <li class="nav-item" data-target="tasks">Матрица задач</li>
@@ -66,6 +67,27 @@
                 <h3>Фокус на сегодня (и просроченное)</h3>
                 <ul id="dashboard-task-list" class="item-list"></ul>
             </section>
+        </div>
+
+        <!-- КАЛЕНДАРЬ -->
+        <div id="calendar" class="page">
+            <header>
+                <h1>Календарь</h1>
+                <p>Все дедлайны, цели и задачи по датам.</p>
+            </header>
+
+            <div class="calendar-controls">
+                <button id="cal-prev" class="action-btn small-cal-btn">‹ Предыдущий</button>
+                <h2 id="cal-month-label">Месяц</h2>
+                <button id="cal-next" class="action-btn small-cal-btn">Следующий ›</button>
+                <button id="cal-today" class="small-btn cal-today-btn">Сегодня</button>
+            </div>
+
+            <div class="calendar-weekdays">
+                <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+            </div>
+
+            <div id="calendar-grid" class="calendar-grid"></div>
         </div>
 
         <!-- ПРОЕКТЫ -->
