@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,6 +21,7 @@
             </ul>
         </nav>
         <div class="sidebar-footer">
+            <button id="theme-toggle-btn" class="small-btn">🌙 Тёмная тема</button>
             <button id="enable-notifications-btn" class="small-btn">🔔 Включить уведомления</button>
         </div>
     </aside>
@@ -37,6 +38,11 @@
             <div class="hierarchy-hint">
                 <strong>Как устроена система:</strong> Проект (крупная сфера) → Цель (результат) → Задача (конкретное действие).
             </div>
+
+            <div class="search-bar">
+                <input type="text" id="global-search" placeholder="Поиск по проектам, целям и задачам...">
+            </div>
+            <div id="search-results" class="search-results"></div>
 
             <section class="stats">
                 <div class="stat-card clickable" data-go="projects">
