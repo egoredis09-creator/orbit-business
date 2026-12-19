@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ORBIT BUSINESS</title>
+    <title>ORBIT BUSINESS — Your Life. Your Goals. Your Orbit.</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,80 +13,233 @@
         <nav>
             <ul>
                 <li class="nav-item active" data-target="dashboard">Главная</li>
-                <li class="nav-item" data-target="tasks">Задачи</li>
-                <li class="nav-item" data-target="goals">Цели</li>
                 <li class="nav-item" data-target="projects">Проекты</li>
+                <li class="nav-item" data-target="goals">Цели</li>
+                <li class="nav-item" data-target="tasks">Матрица задач</li>
+                <li class="nav-item" data-target="psychology">Психология</li>
+                <li class="nav-item" data-target="reviews">Итоги</li>
             </ul>
         </nav>
+        <div class="sidebar-footer">
+            <button id="enable-notifications-btn" class="small-btn">🔔 Включить уведомления</button>
+        </div>
     </aside>
 
     <main class="main-content">
+
         <!-- ГЛАВНАЯ -->
         <div id="dashboard" class="page active">
             <header>
                 <h1 id="greeting">Доброе утро!</h1>
-                <p>Сделаем этот день продуктивным.</p>
+                <p>Your Life. Your Goals. Your Orbit.</p>
             </header>
 
+            <div class="hierarchy-hint">
+                <strong>Как устроена система:</strong> Проект (крупная сфера) → Цель (результат) → Задача (конкретное действие).
+            </div>
+
             <section class="stats">
-                <div class="stat-card">
-                    <h2 id="task-count">0</h2>
-                    <p>Активных задач</p>
-                </div>
-                <div class="stat-card">
-                    <h2 id="goal-count">0</h2>
-                    <p>Активные цели</p>
-                </div>
-                <div class="stat-card">
+                <div class="stat-card clickable" data-go="projects">
                     <h2 id="project-count">0</h2>
                     <p>Проекты</p>
+                    <span class="stat-link">Перейти →</span>
+                </div>
+                <div class="stat-card clickable" data-go="goals">
+                    <h2 id="goal-count">0</h2>
+                    <p>Активные цели</p>
+                    <span class="stat-link">Перейти →</span>
+                </div>
+                <div class="stat-card clickable" data-go="tasks">
+                    <h2 id="task-count">0</h2>
+                    <p>Задачи на сегодня / срочные</p>
+                    <span class="stat-link">Перейти →</span>
                 </div>
             </section>
 
             <section class="dashboard-tasks">
-                <h3>Задачи на сегодня</h3>
+                <h3>Фокус на сегодня (и просроченное)</h3>
                 <ul id="dashboard-task-list" class="item-list"></ul>
             </section>
         </div>
 
-        <!-- ЗАДАЧИ -->
-        <div id="tasks" class="page">
-            <header><h1>Задачи</h1></header>
-            <div class="add-container task-form">
-                <input type="text" id="task-input" placeholder="Что нужно сделать?">
-                <select id="task-priority">
-                    <option value="high">Высокий приоритет</option>
-                    <option value="medium" selected>Средний приоритет</option>
-                    <option value="low">Низкий приоритет</option>
-                </select>
-                <select id="task-project">
-                    <option value="">Без проекта</option>
-                </select>
-                <button id="add-task-btn">Добавить</button>
+        <!-- ПРОЕКТЫ -->
+        <div id="projects" class="page">
+            <header>
+                <h1>Проекты</h1>
+                <p>Крупные направления: учёба, бизнес ORBIT, спорт, творчество.</p>
+            </header>
+
+            <div class="add-container">
+                <input type="text" id="project-input" placeholder="Название проекта (например, ORBIT BUSINESS)">
+                <input type="text" id="project-desc" placeholder="Краткое описание (необязательно)">
+                <button id="add-project-btn">Добавить проект</button>
             </div>
-            <ul id="task-list" class="item-list"></ul>
+
+            <ul id="project-list" class="item-list"></ul>
         </div>
 
         <!-- ЦЕЛИ -->
         <div id="goals" class="page">
-            <header><h1>Цели</h1></header>
+            <header>
+                <h1>Цели</h1>
+                <p>Конкретный измеримый результат внутри выбранного проекта.</p>
+            </header>
+
             <div class="add-container">
-                <input type="text" id="goal-input" placeholder="Новая цель...">
-                <button id="add-goal-btn">Добавить</button>
+                <input type="text" id="goal-input" placeholder="Цель (например: Выложить v2.0 в интернет)">
+                <select id="goal-project"></select>
+                <input type="date" id="goal-deadline" title="Дедлайн цели">
+                <button id="add-goal-btn">Добавить цель</button>
             </div>
+
+            <div class="filter-bar">
+                <label>Фильтр по проекту:</label>
+                <select id="goal-filter"></select>
+            </div>
+
             <ul id="goal-list" class="item-list"></ul>
         </div>
 
-        <!-- ПРОЕКТЫ -->
-        <div id="projects" class="page">
-            <header><h1>Проекты</h1></header>
-            <div class="add-container">
-                <input type="text" id="project-input" placeholder="Название проекта...">
-                <button id="add-project-btn">Добавить</button>
+        <!-- ЗАДАЧИ (МАТРИЦА ЭЙЗЕНХАУЭРА) -->
+        <div id="tasks" class="page">
+            <header>
+                <h1>Матрица задач</h1>
+                <p>Распределяй дела по важности и срочности, чтобы не тонуть в рутине.</p>
+            </header>
+
+            <div class="add-container task-form">
+                <input type="text" id="task-input" placeholder="Что нужно сделать?">
+                <select id="task-project"></select>
+                <select id="task-goal"></select>
+                <select id="task-quadrant">
+                    <option value="q1">🔴 Срочно и важно</option>
+                    <option value="q2" selected>🟡 Важно, но не срочно</option>
+                    <option value="q3">🟢 Срочно, но не важно</option>
+                    <option value="q4">⚪ Не срочно и не важно</option>
+                </select>
+                <input type="datetime-local" id="task-deadline" title="Дедлайн">
+                <input type="datetime-local" id="task-reminder" title="Напоминание">
+                <button id="add-task-btn">Добавить задачу</button>
             </div>
-            <ul id="project-list" class="item-list"></ul>
+
+            <div class="filter-bar">
+                <label>Фильтр по проекту:</label>
+                <select id="task-filter"></select>
+            </div>
+
+            <div class="matrix-grid">
+                <div class="quadrant q1">
+                    <div class="quadrant-header">
+                        <h3>🔴 Срочно и важно</h3>
+                        <small>Сделать сразу</small>
+                    </div>
+                    <ul id="list-q1" class="item-list"></ul>
+                </div>
+
+                <div class="quadrant q2">
+                    <div class="quadrant-header">
+                        <h3>🟡 Важно, но не срочно</h3>
+                        <small>Запланировать время</small>
+                    </div>
+                    <ul id="list-q2" class="item-list"></ul>
+                </div>
+
+                <div class="quadrant q3">
+                    <div class="quadrant-header">
+                        <h3>🟢 Срочно, но не важно</h3>
+                        <small>Делегировать / сократить</small>
+                    </div>
+                    <ul id="list-q3" class="item-list"></ul>
+                </div>
+
+                <div class="quadrant q4">
+                    <div class="quadrant-header">
+                        <h3>⚪ Не срочно и не важно</h3>
+                        <small>Отложить / удалить</small>
+                    </div>
+                    <ul id="list-q4" class="item-list"></ul>
+                </div>
+            </div>
         </div>
+
+        <!-- ПСИХОЛОГИЯ -->
+        <div id="psychology" class="page">
+            <header>
+                <h1>Психология продуктивности</h1>
+                <p>Как работает матрица и что делать, когда сложно начать.</p>
+            </header>
+
+            <div class="info-card">
+                <h3>Зачем нужна матрица Эйзенхауэра?</h3>
+                <p>Она разделяет дела по двум критериям: <strong>важность</strong> (влияет ли на твои цели) и <strong>срочность</strong> (есть ли дедлайн). Главная ошибка — путать срочное с важным.</p>
+                <ul>
+                    <li><strong>🔴 Квадрант I (Срочно и важно):</strong> кризисы, дедлайны, которые горят. Делать сразу, но стараться не жить только в нём.</li>
+                    <li><strong>🟡 Квадрант II (Важно, но не срочно):</strong> учёба, бизнес, здоровье, стратегия. Именно здесь рождается долгосрочный результат. Сюда нужно ставить 70% времени.</li>
+                    <li><strong>🟢 Квадрант III (Срочно, но не важно):</strong> чужие просьбы, часть переписки, суета. Делегировать, сокращать или делать быстро.</li>
+                    <li><strong>⚪ Квадрант IV (Не срочно и не важно):</strong> бесконечный скролл, лишние дела. Убирать или откладывать.</li>
+                </ul>
+            </div>
+
+            <div class="info-card">
+                <h3>Что мешает выполнять задачи?</h3>
+                <ul>
+                    <li><strong>Размытая формулировка:</strong> «сделать проект» пугает. «Написать 20 строк HTML» — уже можно начать.</li>
+                    <li><strong>Уведомления и переключения:</strong> каждое отвлечение откатывает фокус на 10–20 минут.</li>
+                    <li><strong>Нет энергии:</strong> сложные задачи лучше ставить на пик сил (утро/вечер — индивидуально).</li>
+                    <li><strong>Страх ошибки:</strong> перфекционизм блокирует старт. Разреши себе черновик.</li>
+                </ul>
+            </div>
+
+            <div class="info-card">
+                <h3>Упражнение 1: Правило 5 минут</h3>
+                <p>Если не хочется начинать — договорись с собой поработать всего 5 минут. Часто после старта мозг втягивается. Нажми кнопку ниже:</p>
+                <button id="start-5min-btn" class="action-btn">Запустить таймер 5 минут</button>
+                <div id="timer-display" class="timer-display"></div>
+            </div>
+
+            <div class="info-card">
+                <h3>Упражнение 2: Разбить страх на микрошаги</h3>
+                <p>Напиши задачу, которая кажется тяжёлой, и система создаст 3 маленьких шага в твоём проекте.</p>
+                <input type="text" id="micro-task-input" placeholder="Например: Подготовиться к экзамену">
+                <button id="micro-task-btn" class="action-btn">Разбить на 3 шага</button>
+            </div>
+        </div>
+
+        <!-- ИТОГИ -->
+        <div id="reviews" class="page">
+            <header>
+                <h1>Итоги недели и месяца</h1>
+                <p>Рефлексия помогает понять, что работает, а что менять.</p>
+            </header>
+
+            <div class="add-container">
+                <select id="review-type">
+                    <option value="week">Итоги недели</option>
+                    <option value="month">Итоги месяца</option>
+                </select>
+                <input type="text" id="review-worked" placeholder="Что удалось и сработало?">
+                <input type="text" id="review-failed" placeholder="Что было неэффективно?">
+                <input type="text" id="review-change" placeholder="Что изменить в следующий раз?">
+                <button id="add-review-btn">Сохранить итоги</button>
+            </div>
+
+            <div class="review-stats" id="review-auto-stats"></div>
+            <ul id="review-list" class="item-list"></ul>
+        </div>
+
     </main>
+
+    <!-- МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ -->
+    <div id="edit-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3 id="modal-title">Редактирование</h3>
+            <div id="modal-body"></div>
+            <div class="modal-actions">
+                <button id="modal-save-btn" class="action-btn">Сохранить</button>
+                <button id="modal-cancel-btn" class="cancel-btn">Отмена</button>
+            </div>
+        </div>
+    </div>
 
     <script src="script.js"></script>
 </body>
