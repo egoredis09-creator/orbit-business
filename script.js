@@ -748,6 +748,11 @@ if (quadrantFilterEl) {
     });
 }
 
+const taskProjectSelectEl = document.getElementById('task-project');
+if (taskProjectSelectEl) {
+    taskProjectSelectEl.addEventListener('change', updateSelects);
+}
+
 // ===================== ЭКСПОРТ / ИМПОРТ =====================
 const exportBtn = document.getElementById('export-data-btn');
 if (exportBtn) {
@@ -866,16 +871,54 @@ if (start5Btn) start5Btn.addEventListener('click', () => {
     }, 1000);
 });
 
+// ===================== УМНОЕ РАЗБИЕНИЕ НА ШАГИ =====================
+function generateSmartSteps(raw) {
+    const lower = raw.toLowerCase();
+
+    if (lower.includes('экзамен') || lower.includes('тест') || lower.includes('контрольная')) {
+        return [
+            `Шаг 1: Собрать материалы и список тем по «${raw}»`,
+            `Шаг 2: Повторить ключевые темы (30 минут)`,
+            `Шаг 3: Решить пробный тест / ответить на вопросы`
+        ];
+    }
+    if (lower.includes('проект') || lower.includes('сайт') || lower.includes('приложение') || lower.includes('код')) {
+        return [
+            `Шаг 1: Спланировать структуру «${raw}»`,
+            `Шаг 2: Сделать основную часть (черновик)`,
+            `Шаг 3: Проверить и исправить ошибки`
+        ];
+    }
+    if (lower.includes('письмо') || lower.includes('отчёт') || lower.includes('документ') || lower.includes('заявление')) {
+        return [
+            `Шаг 1: Собрать факты и данные для «${raw}»`,
+            `Шаг 2: Написать черновик`,
+            `Шаг 3: Вычитать и отправить`
+        ];
+    }
+    if (lower.includes('позвонить') || lower.includes('встреча') || lower.includes('созвон')) {
+        return [
+            `Шаг 1: Подготовить вопросы для «${raw}»`,
+            `Шаг 2: Провести звонок/встречу`,
+            `Шаг 3: Записать итоги и следующие шаги`
+        ];
+    }
+
+    return [
+        `Шаг 1: Подготовка — ${raw} (5 минут)`,
+        `Шаг 2: Основное действие — ${raw} (15 минут)`,
+        `Шаг 3: Завершение — проверить результат «${raw}»`
+    ];
+}
+
 const microBtn = document.getElementById('micro-task-btn');
 if (microBtn) microBtn.addEventListener('click', () => {
     const input = document.getElementById('micro-task-input');
     const raw = input.value.trim();
     if (!raw) return alert('Напиши большую задачу');
-    const steps = [
-        `Шаг 1: Подготовка — ${raw} (5 минут)`,
-        `Шаг 2: Основное действие — ${raw} (15 минут)`,
-        `Шаг 3: Завершение — проверить результат «${raw}»`
-    ];
+
+    const steps = generateSmartSteps(raw);
+
     steps.forEach((title, i) => {
         tasks.push({
             id: uid(), title, projectId: null, goalId: null,
@@ -886,8 +929,70 @@ if (microBtn) microBtn.addEventListener('click', () => {
     saveData();
     renderAll();
     input.value = '';
-    alert('Создано 3 шага в жёлтом квадранте!');
+    alert('✨ Создано 3 умных шага в жёлтом квадранте!');
 });
+
+// ===================== УМНАЯ СОРТИРОВКА (локальный ИИ) =====================
+function smartSortTasks() {
+    let changed = 0;
+    const now = new Date();
+
+    const urgentWords = ['срочно', 'сегодня', 'дедлайн', 'горит', 'немедленно', 'до завтра', 'критично', 'авария', 'просрочено', 'сейчас'];
+    const importantWords = ['важно', 'цель', 'проект', 'план', 'стратегия', 'развитие', 'учёба', 'подготовка', 'экзамен', 'здоровье', 'бизнес', 'orbit', 'клиент', 'деньги', 'отчёт'];
+    const routineWords = ['позвонить', 'ответить', 'написать', 'встреча', 'созвон', 'быстро', 'рутина', 'просьба', 'купить', 'оплатить', 'записаться'];
+    const laterWords = ['когда-нибудь', 'потом', 'может быть', 'посмотреть', 'почитать', 'сериал', 'игра', 'скролл', 'развлечение', 'лишнее'];
+
+    tasks.forEach(task => {
+        if (task.completed) return;
+
+        const text = task.title.toLowerCase();
+        const hasDeadline = task.deadline ? new Date(task.deadline) : null;
+        const hoursToDeadline = hasDeadline ? (hasDeadline - now) / (1000 * 60 * 60) : Infinity;
+
+        const isUrgent = urgentWords.some(w => text.includes(w)) || hoursToDeadline <= 24;
+        const isImportant = importantWords.some(w => text.includes(w));
+        const isRoutine = routineWords.some(w => text.includes(w));
+        const isLater = laterWords.some(w => text.includes(w));
+
+        let quadrant = task.quadrant || 'q2';
+
+        if (isLater && !isUrgent && !isImportant) {
+            quadrant = 'q4';
+        } else if (isUrgent && isImportant) {
+            quadrant = 'q1';
+        } else if (isImportant && !isUrgent) {
+            quadrant = 'q2';
+        } else if (isUrgent && !isImportant) {
+            quadrant = 'q3';
+        } else if (isRoutine && !isImportant) {
+            quadrant = 'q3';
+        } else if (hoursToDeadline <= 24) {
+            quadrant = isImportant ? 'q1' : 'q3';
+        } else if (hoursToDeadline <= 72) {
+            quadrant = isImportant ? 'q2' : 'q3';
+        } else {
+            quadrant = isLater ? 'q4' : 'q2';
+        }
+
+        if (task.quadrant !== quadrant) {
+            task.quadrant = quadrant;
+            changed++;
+        }
+    });
+
+    if (changed > 0) {
+        saveData();
+        renderAll();
+        alert(`✨ Умная сортировка завершена: ${changed} задач перемещено.`);
+    } else {
+        alert('✨ Все задачи уже хорошо рассортированы!');
+    }
+}
+
+const smartSortBtn = document.getElementById('smart-sort-btn');
+if (smartSortBtn) {
+    smartSortBtn.addEventListener('click', smartSortTasks);
+}
 
 // ===================== СТАРТ =====================
 initTheme();
