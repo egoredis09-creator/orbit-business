@@ -26,6 +26,18 @@ function escapeHtml(str) {
     }[m]));
 }
 
+function toDateStr(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
+
+function toDateTimeLocal(dateObj) {
+    const pad = n => String(n).padStart(2, '0');
+    return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
+}
+
 // ===================== НАВИГАЦИЯ =====================
 function switchPage(target) {
     document.querySelectorAll('.nav-item').forEach(n => {
@@ -94,6 +106,25 @@ function fillSelect(selectEl, items, firstLabel, valueKey, textKey) {
     }
 }
 
+function updateReviewSelects() {
+    const rp = document.getElementById('review-project');
+    if (rp) {
+        const cur = rp.value;
+        rp.innerHTML = '<option value="">Общие итоги (без проекта)</option>' +
+            projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+        if ([...rp.options].some(o => o.value === cur)) rp.value = cur;
+    }
+
+    const rf = document.getElementById('review-filter');
+    if (rf) {
+        const cur = rf.value || 'all';
+        rf.innerHTML = '<option value="all">Все итоги</option><option value="general">Общие (без проекта)</option>' +
+            projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+        if ([...rf.options].some(o => o.value === cur)) rf.value = cur;
+        else rf.value = 'all';
+    }
+}
+
 function updateSelects() {
     fillSelect(document.getElementById('goal-project'), projects, 'Без проекта', 'id', 'name');
     fillSelect(document.getElementById('goal-filter'), projects, 'Все проекты', 'id', 'name');
@@ -102,11 +133,13 @@ function updateSelects() {
 
     const taskProjectSelect = document.getElementById('task-project');
     const taskGoalSelect = document.getElementById('task-goal');
-    if (!taskProjectSelect || !taskGoalSelect) return;
+    if (taskProjectSelect && taskGoalSelect) {
+        const selectedProj = taskProjectSelect.value;
+        const filteredGoals = goals.filter(g => !selectedProj || g.projectId === selectedProj);
+        fillSelect(taskGoalSelect, filteredGoals, 'Без цели', 'id', 'title');
+    }
 
-    const selectedProj = taskProjectSelect.value;
-    const filteredGoals = goals.filter(g => !selectedProj || g.projectId === selectedProj);
-    fillSelect(taskGoalSelect, filteredGoals, 'Без цели', 'id', 'title');
+    updateReviewSelects();
 }
 
 // ===================== ПРОЕКТЫ =====================
@@ -141,7 +174,7 @@ function renderProjects() {
             const badge = document.createElement('span');
             const overdue = new Date(project.deadline + 'T23:59:59') < new Date();
             badge.className = 'badge ' + (overdue ? 'badge-overdue' : 'badge-deadline');
-            badge.textContent = 'Дата: ' + project.deadline;
+            badge.textContent = 'Дата готового проекта: ' + project.deadline;
             left.appendChild(badge);
         }
 
@@ -159,6 +192,7 @@ function renderProjects() {
         const editBtn = document.createElement('button');
         editBtn.className = 'icon-btn';
         editBtn.textContent = '✎';
+        editBtn.title = 'Редактировать проект';
         editBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             openEditProject(project.id);
@@ -167,6 +201,7 @@ function renderProjects() {
         const deleteBtn = document.createElement('button');
         deleteBtn.className = 'icon-btn delete';
         deleteBtn.textContent = '✕';
+        deleteBtn.title = 'Удалить проект';
         deleteBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             if (confirm(`Вы действительно хотите удалить проект «${project.name}»? Цели и задачи останутся, но потеряют привязку к проекту.`)) {
@@ -210,15 +245,28 @@ function renderGoals() {
 
         const left = document.createElement('div');
         left.className = 'item-left';
-        left.addEventListener('click', () => {
+
+        const check = document.createElement('span');
+        check.className = 'check-box' + (goal.completed ? ' done' : '');
+        check.textContent = goal.completed ? '✓' : '';
+        check.title = goal.completed ? 'Вернуть в активные' : 'Отметить выполненной';
+        check.addEventListener('click', (e) => {
+            e.stopPropagation();
             goal.completed = !goal.completed;
             saveData();
             renderAll();
         });
+        left.appendChild(check);
 
         const text = document.createElement('span');
         text.className = 'task-text';
+        text.style.cursor = 'pointer';
+        text.title = 'Нажми, чтобы отредактировать цель';
         text.textContent = goal.title;
+        text.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openEditGoal(goal.id);
+        });
         left.appendChild(text);
 
         if (project) {
@@ -231,7 +279,7 @@ function renderGoals() {
         if (goal.deadline) {
             const badge = document.createElement('span');
             const overdue = !goal.completed && new Date(goal.deadline + 'T23:59:59') < new Date();
-            badge.className = 'badge ' + (overdue ? 'badge-overdue' : 'badge-deadline');
+            badge.className = 'badge ' + (overdue ? 'badge-overdue' : 'badge-goal');
             badge.textContent = 'До: ' + goal.deadline;
             left.appendChild(badge);
         }
@@ -242,6 +290,7 @@ function renderGoals() {
         const editBtn = document.createElement('button');
         editBtn.className = 'icon-btn';
         editBtn.textContent = '✎';
+        editBtn.title = 'Редактировать цель';
         editBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             openEditGoal(goal.id);
@@ -250,6 +299,7 @@ function renderGoals() {
         const deleteBtn = document.createElement('button');
         deleteBtn.className = 'icon-btn delete';
         deleteBtn.textContent = '✕';
+        deleteBtn.title = 'Удалить цель';
         deleteBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             if (confirm(`Удалить цель «${goal.title}»?`)) {
@@ -276,15 +326,28 @@ function buildTaskElement(task) {
 
     const left = document.createElement('div');
     left.className = 'item-left';
-    left.addEventListener('click', () => {
+
+    const check = document.createElement('span');
+    check.className = 'check-box' + (task.completed ? ' done' : '');
+    check.textContent = task.completed ? '✓' : '';
+    check.title = task.completed ? 'Вернуть в активные' : 'Отметить выполненной';
+    check.addEventListener('click', (e) => {
+        e.stopPropagation();
         task.completed = !task.completed;
         saveData();
         renderAll();
     });
+    left.appendChild(check);
 
     const text = document.createElement('span');
     text.className = 'task-text';
+    text.style.cursor = 'pointer';
+    text.title = 'Нажми, чтобы открыть и отредактировать задачу';
     text.textContent = task.title;
+    text.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openEditTask(task.id);
+    });
     left.appendChild(text);
 
     const project = projects.find(p => p.id === task.projectId);
@@ -301,6 +364,18 @@ function buildTaskElement(task) {
         b.className = 'badge ' + (overdue ? 'badge-overdue' : 'badge-deadline');
         b.textContent = (overdue ? 'Просрочено: ' : 'До: ') + task.deadline.replace('T', ' ');
         left.appendChild(b);
+    } else {
+        const b = document.createElement('span');
+        b.className = 'badge';
+        b.style.opacity = '0.7';
+        b.textContent = 'Без даты';
+        b.style.cursor = 'pointer';
+        b.title = 'Нажми, чтобы поставить дату';
+        b.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openEditTask(task.id);
+        });
+        left.appendChild(b);
     }
 
     if (task.reminder && !task.completed) {
@@ -313,9 +388,19 @@ function buildTaskElement(task) {
     const actions = document.createElement('div');
     actions.className = 'item-actions';
 
+    const dateBtn = document.createElement('button');
+    dateBtn.className = 'icon-btn';
+    dateBtn.textContent = '📅';
+    dateBtn.title = 'Изменить дату / дедлайн этой задачи';
+    dateBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openEditTask(task.id);
+    });
+
     const editBtn = document.createElement('button');
     editBtn.className = 'icon-btn';
     editBtn.textContent = '✎';
+    editBtn.title = 'Редактировать задачу';
     editBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         openEditTask(task.id);
@@ -324,6 +409,7 @@ function buildTaskElement(task) {
     const deleteBtn = document.createElement('button');
     deleteBtn.className = 'icon-btn delete';
     deleteBtn.textContent = '✕';
+    deleteBtn.title = 'Удалить задачу';
     deleteBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (confirm(`Удалить задачу «${task.title}»?`)) {
@@ -333,6 +419,7 @@ function buildTaskElement(task) {
         }
     });
 
+    actions.appendChild(dateBtn);
     actions.appendChild(editBtn);
     actions.appendChild(deleteBtn);
 
@@ -357,70 +444,15 @@ function renderTasks() {
         const ul = document.getElementById('list-' + q);
         if (!ul) return;
         ul.innerHTML = '';
-        const items = filtered.filter(t => !t.completed && (t.quadrant || 'q2') === q);
+        const items = filtered
+            .filter(t => (t.quadrant || 'q2') === q)
+            .sort((a, b) => (a.completed ? 1 : 0) - (b.completed ? 1 : 0));
+
         if (items.length === 0) {
             ul.innerHTML = '<li style="opacity:0.45;cursor:default;font-size:13px;">Пусто</li>';
             return;
         }
         items.forEach(task => ul.appendChild(buildTaskElement(task)));
-    });
-
-    renderArchive();
-}
-
-function renderArchive() {
-    const list = document.getElementById('archive-list');
-    if (!list) return;
-    list.innerHTML = '';
-
-    const completed = tasks.filter(t => t.completed);
-
-    if (completed.length === 0) {
-        list.innerHTML = '<li style="opacity:0.5;cursor:default;font-size:13px;">Выполненных задач пока нет.</li>';
-        return;
-    }
-
-    completed.slice().reverse().forEach(task => {
-        const li = document.createElement('li');
-
-        const left = document.createElement('div');
-        left.className = 'item-left';
-        left.style.cursor = 'default';
-
-        const text = document.createElement('span');
-        text.className = 'task-text';
-        text.textContent = '✅ ' + task.title;
-        left.appendChild(text);
-
-        const actions = document.createElement('div');
-        actions.className = 'item-actions';
-
-        const restoreBtn = document.createElement('button');
-        restoreBtn.className = 'task-archive-btn';
-        restoreBtn.textContent = 'Вернуть';
-        restoreBtn.addEventListener('click', () => {
-            task.completed = false;
-            saveData();
-            renderAll();
-        });
-
-        const deleteBtn = document.createElement('button');
-        deleteBtn.className = 'icon-btn delete';
-        deleteBtn.textContent = '✕';
-        deleteBtn.addEventListener('click', () => {
-            if (confirm(`Удалить задачу «${task.title}» из архива?`)) {
-                tasks = tasks.filter(t => t.id !== task.id);
-                saveData();
-                renderAll();
-            }
-        });
-
-        actions.appendChild(restoreBtn);
-        actions.appendChild(deleteBtn);
-
-        li.appendChild(left);
-        li.appendChild(actions);
-        list.appendChild(li);
     });
 }
 
@@ -428,13 +460,6 @@ function renderArchive() {
 let currentCalDate = new Date();
 let calFilterProjectId = 'all';
 const calVisibleTypes = { task: true, goal: true, project: true };
-
-function toDateStr(dateObj) {
-    const y = dateObj.getFullYear();
-    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-    const d = String(dateObj.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-}
 
 function renderCalendarSidebar() {
     const projectList = document.getElementById('cal-project-list');
@@ -455,7 +480,7 @@ function renderCalendarSidebar() {
         const color = colors[idx % colors.length];
         const li = document.createElement('li');
         li.className = 'cal-cat-item' + (calFilterProjectId === p.id ? ' active' : '');
-        li.innerHTML = `<span class="cal-dot" style="background:${color}"></span> ${p.name}`;
+        li.innerHTML = `<span class="cal-dot" style="background:${color}"></span> ${escapeHtml(p.name)}`;
         li.addEventListener('click', () => {
             calFilterProjectId = (calFilterProjectId === p.id) ? 'all' : p.id;
             renderCalendar();
@@ -493,8 +518,12 @@ function renderUnscheduledTasks() {
         left.style.cursor = 'default';
 
         const check = document.createElement('span');
-        check.style.cursor = 'pointer';
-        check.textContent = task.completed ? '✅' : '⬜';
+        check.className = 'check-box' + (task.completed ? ' done' : '');
+        check.style.width = '18px';
+        check.style.height = '18px';
+        check.style.fontSize = '12px';
+        check.textContent = task.completed ? '✓' : '';
+        check.title = task.completed ? 'Вернуть в активные' : 'Отметить выполненной';
         check.addEventListener('click', (e) => {
             e.stopPropagation();
             task.completed = !task.completed;
@@ -694,6 +723,7 @@ function buildCalendarDay(dateObj, isOtherMonth, todayStr) {
             const check = document.createElement('span');
             check.className = 'cal-event-check';
             check.textContent = obj.completed ? '✓' : '○';
+            check.title = obj.completed ? 'Вернуть в активные' : 'Отметить выполненной';
             check.addEventListener('click', (e) => {
                 e.stopPropagation();
                 obj.completed = !obj.completed;
@@ -715,6 +745,7 @@ function buildCalendarDay(dateObj, isOtherMonth, todayStr) {
             const check = document.createElement('span');
             check.className = 'cal-event-check';
             check.textContent = obj.completed ? '✓' : '○';
+            check.title = obj.completed ? 'Вернуть в активные' : 'Отметить выполненной';
             check.addEventListener('click', (e) => {
                 e.stopPropagation();
                 obj.completed = !obj.completed;
@@ -785,7 +816,7 @@ function openDayDetailsModal(dateStr, allItems) {
 }
 
 function openQuickAddModal(dateStr) {
-    const projOptions = projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+    const projOptions = projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
     const unscheduledOpts = tasks
         .filter(t => !t.deadline || String(t.deadline).trim() === '')
         .map(t => `<option value="${t.id}">${escapeHtml(t.title)}</option>`)
@@ -838,6 +869,8 @@ function openQuickAddModal(dateStr) {
 
             <label>Описание проекта</label>
             <input id="quick-project-desc" placeholder="Необязательно">
+
+            <p style="font-size:12px;color:var(--text-muted);">Дата готового проекта: ${dateStr}</p>
         </div>
     `, () => {
         const type = document.getElementById('quick-type').value;
@@ -1019,12 +1052,35 @@ if (globalSearch) {
 
 // ===================== ИТОГИ =====================
 function renderReviews() {
+    const filterEl = document.getElementById('review-filter');
+    const filter = filterEl ? filterEl.value : 'all';
+
+    let filteredReviews = reviews.slice().reverse();
+    if (filter === 'general') {
+        filteredReviews = filteredReviews.filter(r => !r.projectId);
+    } else if (filter !== 'all') {
+        filteredReviews = filteredReviews.filter(r => r.projectId === filter);
+    }
+
     const statsEl = document.getElementById('review-auto-stats');
     if (statsEl) {
-        const completedCount = tasks.filter(t => t.completed).length;
+        let statsTitle = 'Общая статистика';
+        let statsTasks = tasks;
+        let statsGoals = goals;
+
+        if (filter !== 'all' && filter !== 'general') {
+            const proj = projects.find(p => p.id === filter);
+            if (proj) {
+                statsTitle = `Проект: ${proj.name}`;
+                statsTasks = tasks.filter(t => t.projectId === proj.id);
+                statsGoals = goals.filter(g => g.projectId === proj.id);
+            }
+        }
+
+        const completedCount = statsTasks.filter(t => t.completed).length;
         statsEl.innerHTML = `
-            <strong>Статистика сейчас:</strong><br>
-            Всего задач: ${tasks.length} · Выполнено: ${completedCount} · Активные цели: ${goals.filter(g => !g.completed).length} · Проекты: ${projects.length}
+            <strong>${escapeHtml(statsTitle)}:</strong><br>
+            Всего задач: ${statsTasks.length} · Выполнено: ${completedCount} · Активные цели: ${statsGoals.filter(g => !g.completed).length}
         `;
     }
 
@@ -1032,22 +1088,28 @@ function renderReviews() {
     if (!list) return;
     list.innerHTML = '';
 
-    if (reviews.length === 0) {
+    if (filteredReviews.length === 0) {
         list.innerHTML = '<li style="opacity:0.6;cursor:default;">Итогов пока нет. Подведи итоги недели или месяца.</li>';
         return;
     }
 
-    reviews.slice().reverse().forEach(rev => {
+    filteredReviews.forEach(rev => {
         const li = document.createElement('li');
         const left = document.createElement('div');
         left.className = 'item-left';
         left.style.cursor = 'default';
+
+        const proj = rev.projectId ? projects.find(p => p.id === rev.projectId) : null;
+        const projBadge = proj
+            ? `<span class="badge badge-project">${escapeHtml(proj.name)}</span>`
+            : `<span class="badge">Общие</span>`;
+
         left.innerHTML = `
             <div>
-                <strong>${rev.type === 'week' ? 'Итоги недели' : 'Итоги месяца'} (${new Date(rev.date).toLocaleDateString('ru-RU')})</strong><br>
-                <span style="color:#8ee;font-size:13px;">✅ ${rev.worked || '—'}</span><br>
-                <span style="color:#f99;font-size:13px;">⚠️ ${rev.failed || '—'}</span><br>
-                <span style="color:#ffd43b;font-size:13px;">🔄 ${rev.change || '—'}</span>
+                <div style="margin-bottom:4px;">${projBadge} <strong>${rev.type === 'week' ? 'Итоги недели' : 'Итоги месяца'} (${new Date(rev.date).toLocaleDateString('ru-RU')})</strong></div>
+                <span style="color:#8ee;font-size:13px;">✅ ${escapeHtml(rev.worked || '—')}</span><br>
+                <span style="color:#f99;font-size:13px;">⚠️ ${escapeHtml(rev.failed || '—')}</span><br>
+                <span style="color:#ffd43b;font-size:13px;">🔄 ${escapeHtml(rev.change || '—')}</span>
             </div>
         `;
 
@@ -1056,6 +1118,7 @@ function renderReviews() {
         const del = document.createElement('button');
         del.className = 'icon-btn delete';
         del.textContent = '✕';
+        del.title = 'Удалить итоги';
         del.addEventListener('click', () => {
             if (confirm('Удалить эту запись итогов?')) {
                 reviews = reviews.filter(r => r.id !== rev.id);
@@ -1068,6 +1131,11 @@ function renderReviews() {
         li.appendChild(actions);
         list.appendChild(li);
     });
+}
+
+const reviewFilterEl = document.getElementById('review-filter');
+if (reviewFilterEl) {
+    reviewFilterEl.addEventListener('change', renderReviews);
 }
 
 // ===================== ОБЩИЙ РЕНДЕР =====================
@@ -1117,10 +1185,10 @@ function openEditProject(id) {
     if (!project) return;
     openModal('Редактировать проект', `
         <label>Название</label>
-        <input id="edit-name" value="${project.name.replace(/"/g, '&quot;')}" placeholder="Название">
+        <input id="edit-name" value="${escapeHtml(project.name)}" placeholder="Название">
         <label>Описание</label>
-        <input id="edit-desc" value="${(project.desc || '').replace(/"/g, '&quot;')}" placeholder="Описание">
-        <label>Дедлайн / целевая дата</label>
+        <input id="edit-desc" value="${escapeHtml(project.desc || '')}" placeholder="Описание">
+        <label>Дата готового проекта</label>
         <input type="date" id="edit-deadline" value="${project.deadline || ''}">
     `, () => {
         const newName = document.getElementById('edit-name').value.trim();
@@ -1138,11 +1206,11 @@ function openEditGoal(id) {
     const goal = goals.find(g => g.id === id);
     if (!goal) return;
     const projOptions = projects.map(p =>
-        `<option value="${p.id}" ${goal.projectId === p.id ? 'selected' : ''}>${p.name}</option>`
+        `<option value="${p.id}" ${goal.projectId === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`
     ).join('');
     openModal('Редактировать цель', `
         <label>Название цели</label>
-        <input id="edit-title" value="${goal.title.replace(/"/g, '&quot;')}">
+        <input id="edit-title" value="${escapeHtml(goal.title)}">
         <label>Проект</label>
         <select id="edit-project"><option value="">Без проекта</option>${projOptions}</select>
         <label>Дедлайн</label>
@@ -1163,11 +1231,11 @@ function openEditTask(id) {
     const task = tasks.find(t => t.id === id);
     if (!task) return;
     const projOptions = projects.map(p =>
-        `<option value="${p.id}" ${task.projectId === p.id ? 'selected' : ''}>${p.name}</option>`
+        `<option value="${p.id}" ${task.projectId === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`
     ).join('');
     openModal('Редактировать задачу', `
         <label>Название задачи</label>
-        <input id="edit-title" value="${task.title.replace(/"/g, '&quot;')}">
+        <input id="edit-title" value="${escapeHtml(task.title)}">
         <label>Проект</label>
         <select id="edit-project"><option value="">Без проекта</option>${projOptions}</select>
         <label>Квадрант</label>
@@ -1177,7 +1245,7 @@ function openEditTask(id) {
             <option value="q3" ${task.quadrant === 'q3' ? 'selected' : ''}>🟢 Срочно, но не важно</option>
             <option value="q4" ${task.quadrant === 'q4' ? 'selected' : ''}>⚪ Не срочно и не важно</option>
         </select>
-        <label>Дедлайн</label>
+        <label>Дедлайн этой задачи</label>
         <input type="datetime-local" id="edit-deadline" value="${task.deadline || ''}">
         <label>Напоминание</label>
         <input type="datetime-local" id="edit-reminder" value="${task.reminder || ''}">
@@ -1258,11 +1326,12 @@ if (addTaskBtn) addTaskBtn.addEventListener('click', () => {
 const addReviewBtn = document.getElementById('add-review-btn');
 if (addReviewBtn) addReviewBtn.addEventListener('click', () => {
     const type = document.getElementById('review-type').value;
+    const projectId = document.getElementById('review-project').value || null;
     const worked = document.getElementById('review-worked').value.trim();
     const failed = document.getElementById('review-failed').value.trim();
     const change = document.getElementById('review-change').value.trim();
     if (!worked && !failed && !change) return alert('Заполни хотя бы одно поле');
-    reviews.push({ id: uid(), type, worked, failed, change, date: new Date().toISOString() });
+    reviews.push({ id: uid(), type, projectId, worked, failed, change, date: new Date().toISOString() });
     saveData();
     renderAll();
     document.getElementById('review-worked').value = '';
@@ -1288,6 +1357,12 @@ const taskProjectSelectEl = document.getElementById('task-project');
 if (taskProjectSelectEl) {
     taskProjectSelectEl.addEventListener('change', updateSelects);
 }
+
+const taskFilterEl = document.getElementById('task-filter');
+if (taskFilterEl) taskFilterEl.addEventListener('change', renderTasks);
+
+const goalFilterEl = document.getElementById('goal-filter');
+if (goalFilterEl) goalFilterEl.addEventListener('change', renderGoals);
 
 // ===================== ЭКСПОРТ / ИМПОРТ =====================
 const exportBtn = document.getElementById('export-data-btn');
@@ -1454,18 +1529,44 @@ if (microBtn) microBtn.addEventListener('click', () => {
     if (!raw) return alert('Напиши большую задачу');
 
     const steps = generateSmartSteps(raw);
+    const now = new Date();
 
-    steps.forEach((title, i) => {
-        tasks.push({
-            id: uid(), title, projectId: null, goalId: null,
-            quadrant: 'q2', deadline: null, reminder: null,
-            completed: false, notified: false, createdAt: Date.now() + i
+    const defaults = [
+        toDateTimeLocal(new Date(now.getTime() + 2 * 60 * 60 * 1000)),
+        toDateTimeLocal(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12, 0)),
+        toDateTimeLocal(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 2, 12, 0))
+    ];
+
+    const html = steps.map((s, i) => `
+        <div class="micro-step-row">
+            <label>Шаг ${i + 1}: название</label>
+            <input id="micro-title-${i}" value="${escapeHtml(s)}">
+            <label>Дата и время шага ${i + 1} (свой дедлайн)</label>
+            <input type="datetime-local" id="micro-deadline-${i}" value="${defaults[i]}">
+        </div>
+    `).join('');
+
+    openModal('Разбить на шаги: ' + raw, html, () => {
+        let created = 0;
+        steps.forEach((_, i) => {
+            const title = document.getElementById(`micro-title-${i}`).value.trim();
+            const deadline = document.getElementById(`micro-deadline-${i}`).value || null;
+            if (!title) return;
+            tasks.push({
+                id: uid(), title, projectId: null, goalId: null,
+                quadrant: 'q2', deadline, reminder: null,
+                completed: false, notified: false, createdAt: Date.now() + i
+            });
+            created++;
         });
+
+        if (!created) return alert('Заполни хотя бы один шаг');
+        saveData();
+        renderAll();
+        input.value = '';
+        closeModal();
+        alert(`✨ Создано шагов: ${created}. У каждого шага своя дата!`);
     });
-    saveData();
-    renderAll();
-    input.value = '';
-    alert('✨ Создано 3 умных шага в жёлтом квадранте!');
 });
 
 // ===================== УМНАЯ СОРТИРОВКА =====================

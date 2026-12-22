@@ -13,6 +13,7 @@
         <nav>
             <ul>
                 <li class="nav-item active" data-target="dashboard">Главная</li>
+                <li class="nav-item" data-target="guide">Как пользоваться</li>
                 <li class="nav-item" data-target="calendar">Календарь</li>
                 <li class="nav-item" data-target="projects">Проекты</li>
                 <li class="nav-item" data-target="goals">Цели</li>
@@ -46,17 +47,17 @@
             <div id="search-results" class="search-results"></div>
 
             <section class="stats">
-                <div class="stat-card clickable" data-go="projects">
+                <div class="stat-card clickable stat-projects" data-go="projects">
                     <h2 id="project-count">0</h2>
                     <p>Проекты</p>
                     <span class="stat-link">Перейти →</span>
                 </div>
-                <div class="stat-card clickable" data-go="goals">
+                <div class="stat-card clickable stat-goals" data-go="goals">
                     <h2 id="goal-count">0</h2>
                     <p>Активные цели</p>
                     <span class="stat-link">Перейти →</span>
                 </div>
-                <div class="stat-card clickable" data-go="tasks">
+                <div class="stat-card clickable stat-tasks" data-go="tasks">
                     <h2 id="task-count">0</h2>
                     <p>Задачи на сегодня / срочные</p>
                     <span class="stat-link">Перейти →</span>
@@ -69,10 +70,45 @@
             </section>
         </div>
 
+        <!-- КАК ПОЛЬЗОВАТЬСЯ -->
+        <div id="guide" class="page">
+            <header>
+                <h1>Как пользоваться ORBIT BUSINESS</h1>
+                <p>Короткий порядок работы и обзор всех разделов.</p>
+            </header>
+
+            <div class="info-card">
+                <h3>Порядок работы: Проект → Цель → Задача</h3>
+                <ol class="guide-list">
+                    <li><strong>Проект</strong> — крупное направление или сфера (например, «ORBIT BUSINESS», «Учёба», «Спорт»). Сначала создай проект и укажи «Дату готового проекта», если она есть.</li>
+                    <li><strong>Цель</strong> — конкретный измеримый результат внутри проекта (например, «Запустить сайт в интернет»). Привяжи цель к проекту и поставь дедлайн.</li>
+                    <li><strong>Задача</strong> — конкретное действие, которое приближает к цели (например, «Сверстать календарь»). <strong>У каждой задачи свой дедлайн, время и напоминание.</strong></li>
+                </ol>
+                <p>Так всё связано: проект содержит цели, цели достигаются через задачи. Задачи можно раскладывать по матрице Эйзенхауэра и видеть в календаре.</p>
+            </div>
+
+            <div class="info-card">
+                <h3>Что делает каждая рубрика</h3>
+                <ul class="guide-list">
+                    <li><strong>Главная</strong> — краткая сводка: проекты, активные цели, срочные задачи на сегодня; поиск по всему; быстрый переход в разделы.</li>
+                    <li><strong>Календарь</strong> — все дедлайны проектов, целей и задач по датам. Можно добавлять задачи/цели/проекты прямо на день, отмечать выполнение и видеть задачи без даты.</li>
+                    <li><strong>Проекты</strong> — крупные направления. Здесь указывается дата готового проекта и хранятся цели/задачи проекта.</li>
+                    <li><strong>Цели</strong> — результаты, к которым идёшь. Можно привязать к проекту и поставить дедлайн.</li>
+                    <li><strong>Матрица задач</strong> — распределение задач по важности и срочности. Каждая задача имеет свой дедлайн и напоминание. Есть умная сортировка.</li>
+                    <li><strong>Психология</strong> — объяснение матрицы, факторы эффективности, упражнения: правило 5 минут и разбиение большой задачи на 3 шага (с датами для каждого шага).</li>
+                    <li><strong>Итоги</strong> — недельная и месячная рефлексия <strong>по проектам</strong>: что сработало, что нет, что изменить. Можно вести общие итоги или отдельно по каждому проекту.</li>
+                </ul>
+            </div>
+
+            <div class="info-card">
+                <h3>Совет по старту</h3>
+                <p>1) Создай проект. 2) Добавь к нему цель с дедлайном. 3) Разбей цель на задачи и поставь каждой задаче свою дату. 4) Смотри календарь и матрицу, чтобы понимать, что делать сегодня. 5) В конце недели/месяца подведи итоги по проекту.</p>
+            </div>
+        </div>
+
         <!-- КАЛЕНДАРЬ -->
         <div id="calendar" class="page">
             <div class="cal-layout">
-                <!-- Левая панель как в Apple Calendar -->
                 <aside class="cal-sidebar">
                     <div class="cal-sidebar-section">
                         <h4>Проекты</h4>
@@ -95,7 +131,6 @@
                     <button id="cal-add-global-btn" class="action-btn cal-add-global-btn">+ Добавить на сегодня</button>
                 </aside>
 
-                <!-- Основная сетка -->
                 <section class="cal-main">
                     <div class="cal-toolbar">
                         <div class="cal-title-wrap">
@@ -115,7 +150,6 @@
                         <div id="calendar-grid" class="calendar-grid"></div>
                     </div>
 
-                    <!-- Блок задач без даты -->
                     <div class="cal-unscheduled">
                         <div class="cal-unscheduled-header">
                             <h3>Задачи без даты <span id="cal-unscheduled-count"></span></h3>
@@ -137,7 +171,10 @@
             <div class="add-container">
                 <input type="text" id="project-input" placeholder="Название проекта (например, ORBIT BUSINESS)">
                 <input type="text" id="project-desc" placeholder="Краткое описание (необязательно)">
-                <input type="date" id="project-deadline" title="Целевая дата / дедлайн">
+                <label class="date-field-label">
+                    Дата готового проекта
+                    <input type="date" id="project-deadline">
+                </label>
                 <button id="add-project-btn">Добавить проект</button>
             </div>
 
@@ -183,8 +220,8 @@
                     <option value="q3">🟢 Срочно, но не важно</option>
                     <option value="q4">⚪ Не срочно и не важно</option>
                 </select>
-                <input type="datetime-local" id="task-deadline" title="Дедлайн">
-                <input type="datetime-local" id="task-reminder" title="Напоминание">
+                <input type="datetime-local" id="task-deadline" title="Дедлайн этой задачи">
+                <input type="datetime-local" id="task-reminder" title="Напоминание этой задачи">
                 <button id="add-task-btn">Добавить задачу</button>
             </div>
 
@@ -235,11 +272,6 @@
                     <ul id="list-q4" class="item-list"></ul>
                 </div>
             </div>
-
-            <section class="archive-section">
-                <h3>Архив выполненных задач</h3>
-                <ul id="archive-list" class="item-list"></ul>
-            </section>
         </div>
 
         <!-- ПСИХОЛОГИЯ -->
@@ -279,7 +311,7 @@
 
             <div class="info-card">
                 <h3>Упражнение 2: Разбить страх на микрошаги</h3>
-                <p>Напиши задачу, которая кажется тяжёлой, и система создаст 3 маленьких шага в твоём проекте.</p>
+                <p>Напиши задачу, которая кажется тяжёлой, и система предложит 3 шага. <strong>Для каждого шага можно указать свою дату и время.</strong></p>
                 <input type="text" id="micro-task-input" placeholder="Например: Подготовиться к экзамену">
                 <button id="micro-task-btn" class="action-btn">Разбить на 3 шага</button>
             </div>
@@ -289,7 +321,7 @@
         <div id="reviews" class="page">
             <header>
                 <h1>Итоги недели и месяца</h1>
-                <p>Рефлексия помогает понять, что работает, а что менять.</p>
+                <p>Рефлексия по проектам: что работает, а что менять.</p>
             </header>
 
             <div class="add-container">
@@ -297,10 +329,16 @@
                     <option value="week">Итоги недели</option>
                     <option value="month">Итоги месяца</option>
                 </select>
+                <select id="review-project"></select>
                 <input type="text" id="review-worked" placeholder="Что удалось и сработало?">
                 <input type="text" id="review-failed" placeholder="Что было неэффективно?">
                 <input type="text" id="review-change" placeholder="Что изменить в следующий раз?">
                 <button id="add-review-btn">Сохранить итоги</button>
+            </div>
+
+            <div class="filter-bar">
+                <label>Показать итоги:</label>
+                <select id="review-filter"></select>
             </div>
 
             <div class="review-stats" id="review-auto-stats"></div>
