@@ -857,7 +857,73 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
     .cal-event { font-size: 9.5px; padding: 2px 4px; }
     .cal-add-btn { opacity: 1; width: 16px; height: 16px; font-size: 13px; }
 }
-    </style>
+ /* ===================== ПРОФИЛИ / ЗАЩИТА ===================== */
+.auth-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+}
+.auth-overlay.hidden { display: none; }
+
+.auth-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    width: 90%;
+    max-width: 420px;
+    color: var(--text);
+}
+.auth-card h2 { margin-bottom: 8px; font-size: 20px; }
+.auth-card p { color: var(--text-muted); font-size: 13px; margin-bottom: 14px; line-height: 1.5; }
+.auth-card input {
+    width: 100%;
+    padding: 11px;
+    margin-bottom: 10px;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+}
+.auth-card button { width: 100%; margin-bottom: 8px; }
+
+.auth-profiles { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.auth-profile-btn {
+    text-align: left;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--badge-border);
+    background: var(--badge-bg);
+    color: var(--text);
+    cursor: pointer;
+}
+.auth-profile-btn:hover { background: var(--border); }
+
+.profile-bar {
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 7px 8px;
+    border: 1px solid var(--badge-border);
+    border-radius: 8px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    text-align: center;
+}
+.profile-bar:hover { color: var(--text); border-color: var(--accent); }
+
+.site-footer {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 12px;
+    text-align: center;
+}
+ </style>
 </head>
 <body>
 
@@ -875,7 +941,8 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
                 <li class="nav-item" data-target="reviews">Итоги</li>
             </ul>
         </nav>
-        <div class="sidebar-footer">
+                <div class="sidebar-footer">
+            <div id="profile-bar" class="profile-bar">👤 Войти / профиль</div>
             <button id="theme-toggle-btn" class="small-btn">🌙 Тёмная тема</button>
             <button id="enable-notifications-btn" class="small-btn">🔔 Включить уведомления</button>
         </div>
@@ -1200,14 +1267,15 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
             <div class="data-tools">
                 <h3>Резервная копия данных</h3>
                 <p>Скачай файл, чтобы сохранить все проекты, цели и задачи. Или загрузи ранее сохранённый файл.</p>
-                <button id="export-data-btn" class="action-btn">Экспорт данных (JSON)</button>
+                <button id="export-data-btn" class="action-btn">Скачать резервную копию (.txt)</button>
                 <label class="import-label">
                     Импорт данных:
-                    <input type="file" id="import-data-input" accept=".json">
+                    <input type="file" id="import-data-input" accept=".json,.txt">
                 </label>
             </div>
         </div>
 
+            <footer class="site-footer">© 2026 ORBIT ONE · ORBIT BUSINESS. Все права защищены.</footer>
     </main>
 
     <!-- МОДАЛЬНОЕ ОКНО -->
@@ -1222,7 +1290,19 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
         </div>
     </div>
 
-    <script>
+       <div id="auth-overlay" class="auth-overlay hidden">
+        <div class="auth-card">
+            <div class="logo">ORBIT</div>
+            <h2>Вход в ORBIT BUSINESS</h2>
+            <p>Локальный профиль: данные хранятся только на этом устройстве. Настоящая синхронизация между устройствами появится после подключения сервера.</p>
+            <input id="auth-name" placeholder="Имя профиля">
+            <input id="auth-pin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN (4–6 цифр)">
+            <button id="auth-login-btn" class="action-btn">Войти</button>
+            <button id="auth-register-btn" class="small-btn">Создать новый профиль</button>
+            <div id="auth-profiles" class="auth-profiles"></div>
+        </div>
+    </div>
+   <script>
 // ===================== ДАННЫЕ =====================
 let projects = [];
 let goals = [];

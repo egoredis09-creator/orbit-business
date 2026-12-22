@@ -3,17 +3,38 @@ let projects = [];
 let goals = [];
 let tasks = [];
 let reviews = [];
+let profiles = [];
+let activeProfileId = null;
 
-try { projects = JSON.parse(localStorage.getItem('orbit_projects_v21')) || []; } catch (e) {}
-try { goals = JSON.parse(localStorage.getItem('orbit_goals_v21')) || []; } catch (e) {}
-try { tasks = JSON.parse(localStorage.getItem('orbit_tasks_v21')) || []; } catch (e) {}
-try { reviews = JSON.parse(localStorage.getItem('orbit_reviews_v21')) || []; } catch (e) {}
+try { profiles = JSON.parse(localStorage.getItem('orbit_profiles_v1')) || []; } catch (e) {}
+activeProfileId = localStorage.getItem('orbit_active_profile_v1') || null;
+
+function loadProfileData() {
+    projects = [];
+    goals = [];
+    tasks = [];
+    reviews = [];
+    if (!activeProfileId) return;
+    try {
+        const data = JSON.parse(localStorage.getItem('orbit_data_' + activeProfileId)) || {};
+        projects = Array.isArray(data.projects) ? data.projects : [];
+        goals = Array.isArray(data.goals) ? data.goals : [];
+        tasks = Array.isArray(data.tasks) ? data.tasks : [];
+        reviews = Array.isArray(data.reviews) ? data.reviews : [];
+    } catch (e) {}
+}
 
 function saveData() {
-    localStorage.setItem('orbit_projects_v21', JSON.stringify(projects));
-    localStorage.setItem('orbit_goals_v21', JSON.stringify(goals));
-    localStorage.setItem('orbit_tasks_v21', JSON.stringify(tasks));
-    localStorage.setItem('orbit_reviews_v21', JSON.stringify(reviews));
+    if (!activeProfileId) return;
+    localStorage.setItem('orbit_data_' + activeProfileId, JSON.stringify({ projects, goals, tasks, reviews }));
+}
+
+function saveProfiles() {
+    localStorage.setItem('orbit_profiles_v1', JSON.stringify(profiles));
+}
+
+function getActiveProfile() {
+    return profiles.find(p => p.id === activeProfileId) || null;
 }
 
 function uid() {
@@ -1373,7 +1394,7 @@ if (exportBtn) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'orbit-business-backup.json';
+        a.download = 'orbit-business-backup.txt';
         a.click();
         URL.revokeObjectURL(url);
     });
@@ -1631,7 +1652,123 @@ if (smartSortBtn) {
     smartSortBtn.addEventListener('click', smartSortTasks);
 }
 
+// ===================== ПРОФИЛИ =====================
+function updateProfileBar() {
+    const bar = document.getElementById('profile-bar');
+    if (!bar) return;
+    const p = getActiveProfile();
+    bar.textContent = p ? `👤 ${p.name} · сменить` : '👤 Войти / профиль';
+    bar.onclick = openAuth;
+}
+
+function openAuth() {
+    const ov = document.getElementById('auth-overlay');
+    if (ov) ov.classList.remove('hidden');
+    renderAuthProfiles();
+}
+
+function closeAuth() {
+    const ov = document.getElementById('auth-overlay');
+    if (ov) ov.classList.add('hidden');
+}
+
+function renderAuthProfiles() {
+    const box = document.getElementById('auth-profiles');
+    if (!box) return;
+    box.innerHTML = '';
+    if (!profiles.length) return;
+
+    const title = document.createElement('p');
+    title.textContent = 'Существующие профили:';
+    title.style.margin = '10px 0 4px';
+    box.appendChild(title);
+
+    profiles.forEach(p => {
+        const b = document.createElement('button');
+        b.className = 'auth-profile-btn';
+        b.textContent = p.name;
+        b.onclick = () => {
+            const pin = prompt('Введите PIN для профиля «' + p.name + '»');
+            if (pin === p.pin) enterProfile(p.id);
+            else alert('Неверный PIN');
+        };
+        box.appendChild(b);
+    });
+}
+
+function enterProfile(id) {
+    activeProfileId = id;
+    localStorage.setItem('orbit_active_profile_v1', id);
+    loadProfileData();
+    renderAll();
+    updateProfileBar();
+    closeAuth();
+}
+
+function registerProfile() {
+    const nameEl = document.getElementById('auth-name');
+    const pinEl = document.getElementById('auth-pin');
+    const name = nameEl.value.trim();
+    const pin = pinEl.value.trim();
+
+    if (!name) return alert('Введите имя профиля');
+    if (!/^\d{4,6}$/.test(pin)) return alert('PIN должен быть 4–6 цифр');
+    if (profiles.some(p => p.name.toLowerCase() === name.toLowerCase())) return alert('Профиль с таким именем уже есть');
+
+    const id = uid();
+    profiles.push({ id, name, pin, createdAt: Date.now() });
+    saveProfiles();
+
+    if (profiles.length === 1) {
+        try {
+            const oldProjects = JSON.parse(localStorage.getItem('orbit_projects_v21') || 'null');
+            const oldGoals = JSON.parse(localStorage.getItem('orbit_goals_v21') || 'null');
+            const oldTasks = JSON.parse(localStorage.getItem('orbit_tasks_v21') || 'null');
+            const oldReviews = JSON.parse(localStorage.getItem('orbit_reviews_v21') || 'null');
+            if (oldProjects || oldGoals || oldTasks || oldReviews) {
+                localStorage.setItem('orbit_data_' + id, JSON.stringify({
+                    projects: oldProjects || [],
+                    goals: oldGoals || [],
+                    tasks: oldTasks || [],
+                    reviews: oldReviews || []
+                }));
+            }
+        } catch (e) {}
+    }
+
+    enterProfile(id);
+}
+
+function loginProfile() {
+    const name = document.getElementById('auth-name').value.trim();
+    const pin = document.getElementById('auth-pin').value.trim();
+    if (!name || !pin) return alert('Введите имя и PIN');
+
+    const p = profiles.find(x => x.name.toLowerCase() === name.toLowerCase());
+    if (!p) return alert('Профиль не найден');
+    if (p.pin !== pin) return alert('Неверный PIN');
+    enterProfile(p.id);
+}
+
+document.getElementById('auth-register-btn')?.addEventListener('click', registerProfile);
+document.getElementById('auth-login-btn')?.addEventListener('click', loginProfile);
+
+// ===================== ЗАЩИТА ОТ КОПИРОВАНИЯ =====================
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+document.addEventListener('keydown', (e) => {
+    const key = (e.key || '').toUpperCase();
+    if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(key)) || (e.ctrlKey && key === 'U')) {
+        e.preventDefault();
+    }
+});
+
 // ===================== СТАРТ =====================
 initTheme();
 updateGreeting();
+loadProfileData();
 renderAll();
+updateProfileBar();
+
+if (!getActiveProfile()) {
+    openAuth();
+}
