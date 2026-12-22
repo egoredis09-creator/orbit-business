@@ -1290,15 +1290,15 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
         </div>
     </div>
 
-       <div id="auth-overlay" class="auth-overlay hidden">
+          <div id="auth-overlay" class="auth-overlay hidden">
         <div class="auth-card">
             <div class="logo">ORBIT</div>
             <h2>Вход в ORBIT BUSINESS</h2>
-            <p>Локальный профиль: данные хранятся только на этом устройстве. Настоящая синхронизация между устройствами появится после подключения сервера.</p>
-            <input id="auth-name" placeholder="Имя профиля">
-            <input id="auth-pin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN (4–6 цифр)">
-            <button id="auth-login-btn" class="action-btn">Войти</button>
-            <button id="auth-register-btn" class="small-btn">Создать новый профиль</button>
+            <p>Введите имя. PIN (4–6 цифр) — по желанию для защиты профиля на этом устройстве.</p>
+            <input id="auth-name" placeholder="Имя профиля (например, Егор)">
+            <input id="auth-pin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN (необязательно)">
+            <button id="auth-login-btn" class="action-btn">Войти / Создать профиль</button>
+            <button id="auth-guest-btn" class="small-btn">Продолжить без профиля (гость)</button>
             <div id="auth-profiles" class="auth-profiles"></div>
         </div>
     </div>

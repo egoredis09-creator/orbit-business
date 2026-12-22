@@ -1653,11 +1653,16 @@ if (smartSortBtn) {
 }
 
 // ===================== ПРОФИЛИ =====================
+// ===================== ПРОФИЛИ =====================
 function updateProfileBar() {
     const bar = document.getElementById('profile-bar');
     if (!bar) return;
-    const p = getActiveProfile();
-    bar.textContent = p ? `👤 ${p.name} · сменить` : '👤 Войти / профиль';
+    if (activeProfileId === 'guest') {
+        bar.textContent = '👤 Гость · сменить';
+    } else {
+        const p = getActiveProfile();
+        bar.textContent = p ? `👤 ${p.name} · сменить` : '👤 Войти / профиль';
+    }
     bar.onclick = openAuth;
 }
 
@@ -1679,18 +1684,21 @@ function renderAuthProfiles() {
     if (!profiles.length) return;
 
     const title = document.createElement('p');
-    title.textContent = 'Существующие профили:';
+    title.textContent = 'Существующие профили (нажми, чтобы войти):';
     title.style.margin = '10px 0 4px';
     box.appendChild(title);
 
     profiles.forEach(p => {
         const b = document.createElement('button');
         b.className = 'auth-profile-btn';
-        b.textContent = p.name;
+        b.textContent = p.name + (p.pin ? ' 🔒' : '');
         b.onclick = () => {
-            const pin = prompt('Введите PIN для профиля «' + p.name + '»');
-            if (pin === p.pin) enterProfile(p.id);
-            else alert('Неверный PIN');
+            if (p.pin) {
+                const pin = prompt('Введите PIN для профиля «' + p.name + '»');
+                if (pin === null) return;
+                if (pin !== p.pin) return alert('Неверный PIN');
+            }
+            enterProfile(p.id);
         };
         box.appendChild(b);
     });
@@ -1705,33 +1713,45 @@ function enterProfile(id) {
     closeAuth();
 }
 
-function registerProfile() {
+function loginOrRegister() {
     const nameEl = document.getElementById('auth-name');
     const pinEl = document.getElementById('auth-pin');
     const name = nameEl.value.trim();
     const pin = pinEl.value.trim();
 
     if (!name) return alert('Введите имя профиля');
-    if (!/^\d{4,6}$/.test(pin)) return alert('PIN должен быть 4–6 цифр');
-    if (profiles.some(p => p.name.toLowerCase() === name.toLowerCase())) return alert('Профиль с таким именем уже есть');
+
+    let p = profiles.find(x => x.name.toLowerCase() === name.toLowerCase());
+
+    if (p) {
+        if (p.pin) {
+            if (!pin) return alert('У этого профиля есть PIN — введите его');
+            if (p.pin !== pin) return alert('Неверный PIN');
+        }
+        enterProfile(p.id);
+        return;
+    }
+
+    // Новый профиль
+    if (pin && !/^\d{4,6}$/.test(pin)) {
+        return alert('PIN должен быть 4–6 цифр (или оставь пустым)');
+    }
 
     const id = uid();
-    profiles.push({ id, name, pin, createdAt: Date.now() });
+    profiles.push({ id, name, pin: pin || '', createdAt: Date.now() });
     saveProfiles();
 
+    // Если это первый профиль — переносим старые данные, если есть
     if (profiles.length === 1) {
         try {
-            const oldProjects = JSON.parse(localStorage.getItem('orbit_projects_v21') || 'null');
-            const oldGoals = JSON.parse(localStorage.getItem('orbit_goals_v21') || 'null');
-            const oldTasks = JSON.parse(localStorage.getItem('orbit_tasks_v21') || 'null');
-            const oldReviews = JSON.parse(localStorage.getItem('orbit_reviews_v21') || 'null');
-            if (oldProjects || oldGoals || oldTasks || oldReviews) {
-                localStorage.setItem('orbit_data_' + id, JSON.stringify({
-                    projects: oldProjects || [],
-                    goals: oldGoals || [],
-                    tasks: oldTasks || [],
-                    reviews: oldReviews || []
-                }));
+            const oldData = {
+                projects: JSON.parse(localStorage.getItem('orbit_projects_v21')) || [],
+                goals: JSON.parse(localStorage.getItem('orbit_goals_v21')) || [],
+                tasks: JSON.parse(localStorage.getItem('orbit_tasks_v21')) || [],
+                reviews: JSON.parse(localStorage.getItem('orbit_reviews_v21')) || []
+            };
+            if (oldData.projects.length || oldData.goals.length || oldData.tasks.length || oldData.reviews.length) {
+                localStorage.setItem('orbit_data_' + id, JSON.stringify(oldData));
             }
         } catch (e) {}
     }
@@ -1739,20 +1759,27 @@ function registerProfile() {
     enterProfile(id);
 }
 
-function loginProfile() {
-    const name = document.getElementById('auth-name').value.trim();
-    const pin = document.getElementById('auth-pin').value.trim();
-    if (!name || !pin) return alert('Введите имя и PIN');
-
-    const p = profiles.find(x => x.name.toLowerCase() === name.toLowerCase());
-    if (!p) return alert('Профиль не найден');
-    if (p.pin !== pin) return alert('Неверный PIN');
-    enterProfile(p.id);
+function enterGuest() {
+    activeProfileId = 'guest';
+    localStorage.setItem('orbit_active_profile_v1', 'guest');
+    loadProfileData();
+    renderAll();
+    updateProfileBar();
+    closeAuth();
 }
 
-document.getElementById('auth-register-btn')?.addEventListener('click', registerProfile);
-document.getElementById('auth-login-btn')?.addEventListener('click', loginProfile);
+const authLoginBtn = document.getElementById('auth-login-btn');
+if (authLoginBtn) authLoginBtn.addEventListener('click', loginOrRegister);
 
+const authGuestBtn = document.getElementById('auth-guest-btn');
+if (authGuestBtn) authGuestBtn.addEventListener('click', enterGuest);
+
+const authPinEl = document.getElementById('auth-pin');
+if (authPinEl) {
+    authPinEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') loginOrRegister();
+    });
+}
 // ===================== ЗАЩИТА ОТ КОПИРОВАНИЯ =====================
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('keydown', (e) => {
