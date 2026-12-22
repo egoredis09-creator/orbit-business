@@ -101,6 +101,13 @@ nav ul li:hover, nav ul li.active {
 }
 .profile-bar:hover { color: var(--text); border-color: var(--accent); }
 
+.sync-status {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 2px 0;
+}
+
 .small-btn {
     width: 100%;
     padding: 10px;
@@ -153,7 +160,6 @@ header p { color: var(--text-muted); margin-bottom: 25px; }
 .search-results { margin-bottom: 25px; max-width: 600px; }
 .search-results .item-list li { background: var(--panel); }
 
-/* Цветные карточки на главной */
 .stats { display: flex; gap: 20px; margin-bottom: 35px; }
 
 .stat-card {
@@ -505,7 +511,6 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
     color: var(--text);
 }
 
-/* ===================== КАЛЕНДАРЬ ===================== */
 .cal-layout { display: flex; gap: 24px; align-items: flex-start; }
 
 .cal-sidebar {
@@ -760,7 +765,6 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
     border-radius: 6px;
 }
 
-/* ===================== АВТОРИЗАЦИЯ / ПРОФИЛИ ===================== */
 .auth-overlay {
     position: fixed;
     inset: 0;
@@ -863,6 +867,7 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
         margin-top: 4px;
     }
     .small-btn, .profile-bar { padding: 8px 10px; font-size: 12px; flex: 1; min-width: 120px; }
+    .sync-status { width: 100%; }
 
     .main-content {
         width: 100%;
@@ -943,6 +948,7 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
         </nav>
         <div class="sidebar-footer">
             <div id="profile-bar" class="profile-bar">👤 Войти / профиль</div>
+            <div id="sync-status" class="sync-status">☁️ Готово</div>
             <button id="theme-toggle-btn" class="small-btn">🌙 Тёмная тема</button>
             <button id="enable-notifications-btn" class="small-btn">🔔 Включить уведомления</button>
         </div>
@@ -950,7 +956,6 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
 
     <main class="main-content">
 
-        <!-- ГЛАВНАЯ -->
         <div id="dashboard" class="page active">
             <header>
                 <h1 id="greeting">Доброе утро!</h1>
@@ -990,7 +995,6 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
             </section>
         </div>
 
-        <!-- КАК ПОЛЬЗОВАТЬСЯ -->
         <div id="guide" class="page">
             <header>
                 <h1>Как пользоваться ORBIT BUSINESS</h1>
@@ -1026,7 +1030,6 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
             </div>
         </div>
 
-        <!-- КАЛЕНДАРЬ -->
         <div id="calendar" class="page">
             <div class="cal-layout">
                 <aside class="cal-sidebar">
@@ -1081,7 +1084,6 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
             </div>
         </div>
 
-        <!-- ПРОЕКТЫ -->
         <div id="projects" class="page">
             <header>
                 <h1>Проекты</h1>
@@ -1101,7 +1103,6 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
             <ul id="project-list" class="item-list"></ul>
         </div>
 
-        <!-- ЦЕЛИ -->
         <div id="goals" class="page">
             <header>
                 <h1>Цели</h1>
@@ -1123,7 +1124,6 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
             <ul id="goal-list" class="item-list"></ul>
         </div>
 
-        <!-- МАТРИЦА ЗАДАЧ -->
         <div id="tasks" class="page">
             <header>
                 <h1>Матрица задач</h1>
@@ -1194,7 +1194,6 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
             </div>
         </div>
 
-        <!-- ПСИХОЛОГИЯ -->
         <div id="psychology" class="page">
             <header>
                 <h1>Психология продуктивности</h1>
@@ -1237,7 +1236,6 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
             </div>
         </div>
 
-        <!-- ИТОГИ -->
         <div id="reviews" class="page">
             <header>
                 <h1>Итоги недели и месяца</h1>
@@ -1266,7 +1264,7 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
 
             <div class="data-tools">
                 <h3>Резервная копия данных</h3>
-                <p>Скачай файл, чтобы сохранить все проекты, цели и задачи. Или загрузи ранее сохранённый файл. (Твои данные также автосохраняются в браузере.)</p>
+                <p>Данные также синхронизируются между устройствами по имени профиля. Кнопка ниже — для дополнительной ручной копии.</p>
                 <button id="export-data-btn" class="action-btn">Скачать резервную копию (.txt)</button>
                 <label class="import-label">
                     Импорт данных:
@@ -1279,7 +1277,6 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
 
     </main>
 
-    <!-- МОДАЛЬНОЕ ОКНО -->
     <div id="edit-modal" class="modal hidden">
         <div class="modal-content">
             <h3 id="modal-title">Редактирование</h3>
@@ -1291,12 +1288,11 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
         </div>
     </div>
 
-    <!-- ОКНО ВХОДА -->
     <div id="auth-overlay" class="auth-overlay">
         <div class="auth-card">
             <div class="logo">ORBIT</div>
             <h2>Вход в ORBIT BUSINESS</h2>
-            <p>Введите имя. PIN (4–6 цифр) — по желанию для защиты профиля на этом устройстве.</p>
+            <p>Введите имя. PIN (4–6 цифр) — по желанию. Одинаковые имя и PIN на разных устройствах дают доступ к одним и тем же данным.</p>
             <input id="auth-name" placeholder="Имя профиля (например, Егор)">
             <input id="auth-pin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN (необязательно)">
             <button id="auth-login-btn" class="action-btn">Войти / Создать профиль</button>
@@ -1306,6 +1302,45 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
     </div>
 
     <script>
+// ===================== ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ =====================
+const JSONBIN_BIN_ID = '6b2b01e820bef432c7402582';
+const JSONBIN_API_KEY = '$2a$10$4P8f4Les.vZy0iZw7jX7ZesK8oCgMIoRwZJio3oCqBR4dIoxoy/O.';
+const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
+
+let cloudPushTimer = null;
+let cloudBusy = false;
+
+function setSyncStatus(text) {
+    const el = document.getElementById('sync-status');
+    if (el) el.textContent = text;
+}
+
+async function cloudGetRoot() {
+    const res = await fetch(`${JSONBIN_URL}/latest`, {
+        headers: { 'X-Master-Key': JSONBIN_API_KEY }
+    });
+    if (!res.ok) throw new Error('Ошибка чтения облака: ' + res.status);
+    const json = await res.json();
+    return json.record || { orbit: {} };
+}
+
+async function cloudPutRoot(root) {
+    const res = await fetch(JSONBIN_URL, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Master-Key': JSONBIN_API_KEY
+        },
+        body: JSON.stringify(root)
+    });
+    if (!res.ok) throw new Error('Ошибка записи в облако: ' + res.status);
+    return res.json();
+}
+
+function getSyncKeyForProfile(p) {
+    return (p && p.name ? p.name : '').trim().toLowerCase();
+}
+
 // ===================== ДАННЫЕ И ПРОФИЛИ =====================
 let projects = [];
 let goals = [];
@@ -1313,6 +1348,7 @@ let tasks = [];
 let reviews = [];
 let profiles = [];
 let activeProfileId = null;
+let localUpdatedAt = 0;
 
 try { profiles = JSON.parse(localStorage.getItem('orbit_profiles_v1')) || []; } catch (e) {}
 try { activeProfileId = localStorage.getItem('orbit_active_profile_v1') || null; } catch (e) {}
@@ -1321,23 +1357,29 @@ function profileKey(id) {
     return 'orbit_data_' + (id || 'guest');
 }
 
+function hasAnyData(d) {
+    if (!d) return false;
+    return (d.projects?.length || 0) + (d.goals?.length || 0) + (d.tasks?.length || 0) + (d.reviews?.length || 0) > 0;
+}
+
 function loadProfileData() {
     projects = [];
     goals = [];
     tasks = [];
     reviews = [];
+    localUpdatedAt = 0;
+
     const keyId = activeProfileId || 'guest';
     try {
         let data = JSON.parse(localStorage.getItem(profileKey(keyId))) || null;
 
-        // Однократный перенос старых данных, если их ещё нет в профиле
-        if ((!data || (!data.projects?.length && !data.goals?.length && !data.tasks?.length && !data.reviews?.length))) {
+        if (!data || !hasAnyData(data)) {
             const oldProjects = JSON.parse(localStorage.getItem('orbit_projects_v21') || '[]');
             const oldGoals = JSON.parse(localStorage.getItem('orbit_goals_v21') || '[]');
             const oldTasks = JSON.parse(localStorage.getItem('orbit_tasks_v21') || '[]');
             const oldReviews = JSON.parse(localStorage.getItem('orbit_reviews_v21') || '[]');
             if (oldProjects.length || oldGoals.length || oldTasks.length || oldReviews.length) {
-                data = { projects: oldProjects, goals: oldGoals, tasks: oldTasks, reviews: oldReviews };
+                data = { projects: oldProjects, goals: oldGoals, tasks: oldTasks, reviews: oldReviews, updatedAt: Date.now() };
                 localStorage.setItem(profileKey(keyId), JSON.stringify(data));
             }
         }
@@ -1347,13 +1389,24 @@ function loadProfileData() {
             goals = Array.isArray(data.goals) ? data.goals : [];
             tasks = Array.isArray(data.tasks) ? data.tasks : [];
             reviews = Array.isArray(data.reviews) ? data.reviews : [];
+            localUpdatedAt = data.updatedAt || 0;
         }
     } catch (e) {}
 }
 
-function saveData() {
+function saveDataLocalOnly() {
     const keyId = activeProfileId || 'guest';
-    localStorage.setItem(profileKey(keyId), JSON.stringify({ projects, goals, tasks, reviews }));
+    const payload = { projects, goals, tasks, reviews, updatedAt: localUpdatedAt || Date.now() };
+    localStorage.setItem(profileKey(keyId), JSON.stringify(payload));
+}
+
+function saveData() {
+    localUpdatedAt = Date.now();
+    saveDataLocalOnly();
+
+    if (activeProfileId && activeProfileId !== 'guest') {
+        scheduleCloudPush();
+    }
 }
 
 function saveProfiles() {
@@ -2979,6 +3032,108 @@ if (smartSortBtn) {
     smartSortBtn.addEventListener('click', smartSortTasks);
 }
 
+// ===================== СИНХРОНИЗАЦИЯ ПРОФИЛЯ С ОБЛАКОМ =====================
+async function pushLocalToCloud() {
+    if (!activeProfileId || activeProfileId === 'guest') return;
+    const p = getActiveProfile();
+    if (!p) return;
+    const syncKey = getSyncKeyForProfile(p);
+    if (!syncKey) return;
+
+    if (cloudBusy) {
+        scheduleCloudPush();
+        return;
+    }
+    cloudBusy = true;
+    setSyncStatus('⏳ Сохранение...');
+
+    try {
+        const root = await cloudGetRoot();
+        if (!root.orbit || typeof root.orbit !== 'object') root.orbit = {};
+        root.orbit[syncKey] = {
+            name: p.name,
+            pin: p.pin || '',
+            updatedAt: localUpdatedAt || Date.now(),
+            projects,
+            goals,
+            tasks,
+            reviews
+        };
+        await cloudPutRoot(root);
+        setSyncStatus('☁️ Синхронизировано');
+    } catch (e) {
+        console.error(e);
+        setSyncStatus('⚠️ Нет связи (сохранено локально)');
+    } finally {
+        cloudBusy = false;
+    }
+}
+
+function scheduleCloudPush() {
+    if (cloudPushTimer) clearTimeout(cloudPushTimer);
+    cloudPushTimer = setTimeout(() => {
+        cloudPushTimer = null;
+        pushLocalToCloud();
+    }, 900);
+}
+
+async function syncProfileWithCloud(pullFirst = true) {
+    if (!activeProfileId || activeProfileId === 'guest') return;
+    const p = getActiveProfile();
+    if (!p) return;
+    const syncKey = getSyncKeyForProfile(p);
+    if (!syncKey) return;
+
+    setSyncStatus('⏳ Синхронизация...');
+
+    try {
+        const root = await cloudGetRoot();
+        if (!root.orbit || typeof root.orbit !== 'object') root.orbit = {};
+        const cloudEntry = root.orbit[syncKey];
+
+        const localHas = hasAnyData({ projects, goals, tasks, reviews });
+        const cloudHas = cloudEntry && (
+            (cloudEntry.projects?.length || 0) +
+            (cloudEntry.goals?.length || 0) +
+            (cloudEntry.tasks?.length || 0) +
+            (cloudEntry.reviews?.length || 0) > 0
+        );
+
+        if (cloudEntry && cloudEntry.pin && p.pin && cloudEntry.pin !== p.pin) {
+            setSyncStatus('⚠️ PIN в облаке другой');
+            return;
+        }
+
+        if (pullFirst && cloudEntry && (cloudHas || !localHas)) {
+            const cloudTime = cloudEntry.updatedAt || 0;
+            if (!localHas || cloudTime >= localUpdatedAt) {
+                projects = Array.isArray(cloudEntry.projects) ? cloudEntry.projects : [];
+                goals = Array.isArray(cloudEntry.goals) ? cloudEntry.goals : [];
+                tasks = Array.isArray(cloudEntry.tasks) ? cloudEntry.tasks : [];
+                reviews = Array.isArray(cloudEntry.reviews) ? cloudEntry.reviews : [];
+                localUpdatedAt = cloudTime || Date.now();
+
+                const keyId = activeProfileId || 'guest';
+                localStorage.setItem(profileKey(keyId), JSON.stringify({
+                    projects, goals, tasks, reviews, updatedAt: localUpdatedAt
+                }));
+                renderAll();
+                setSyncStatus('☁️ Загружено из облака');
+                return;
+            }
+        }
+
+        if (localHas && (!cloudEntry || localUpdatedAt >= (cloudEntry.updatedAt || 0))) {
+            await pushLocalToCloud();
+        } else {
+            setSyncStatus('☁️ Синхронизировано');
+        }
+    } catch (e) {
+        console.error(e);
+        setSyncStatus('⚠️ Нет связи с облаком');
+    }
+}
+
 // ===================== ПРОФИЛИ =====================
 function updateProfileBar() {
     const bar = document.getElementById('profile-bar');
@@ -3010,7 +3165,7 @@ function renderAuthProfiles() {
     if (!profiles.length) return;
 
     const title = document.createElement('p');
-    title.textContent = 'Существующие профили (нажми, чтобы войти):';
+    title.textContent = 'Профили на этом устройстве:';
     title.style.margin = '10px 0 4px';
     box.appendChild(title);
 
@@ -3038,17 +3193,62 @@ function enterProfile(id) {
     renderAll();
     updateProfileBar();
     closeAuth();
+    if (id !== 'guest') {
+        syncProfileWithCloud(true);
+    } else {
+        setSyncStatus('👤 Локальный гость');
+    }
 }
 
-function loginOrRegister() {
+async function loginOrRegister() {
     const nameEl = document.getElementById('auth-name');
     const pinEl = document.getElementById('auth-pin');
     const name = (nameEl?.value || '').trim();
     const pin = (pinEl?.value || '').trim();
 
     if (!name) return alert('Введите имя профиля');
+    if (pin && !/^\d{4,6}$/.test(pin)) return alert('PIN должен быть 4–6 цифр');
 
-    let p = profiles.find(x => x.name.toLowerCase() === name.toLowerCase());
+    const normName = name.toLowerCase();
+    let p = profiles.find(x => x.name.trim().toLowerCase() === normName);
+
+    if (!p) {
+        // Проверяем облако: вдруг профиль уже создан на другом устройстве
+        setSyncStatus('⏳ Поиск профиля в облаке...');
+        try {
+            const root = await cloudGetRoot();
+            if (!root.orbit || typeof root.orbit !== 'object') root.orbit = {};
+            const cloudEntry = root.orbit[normName];
+
+            if (cloudEntry) {
+                if (cloudEntry.pin && cloudEntry.pin !== pin) {
+                    setSyncStatus('⚠️ Неверный PIN');
+                    return alert('Неверный PIN для этого профиля');
+                }
+
+                const id = uid();
+                p = { id, name: cloudEntry.name || name, pin: cloudEntry.pin || pin, createdAt: Date.now() };
+                profiles.push(p);
+                saveProfiles();
+
+                projects = Array.isArray(cloudEntry.projects) ? cloudEntry.projects : [];
+                goals = Array.isArray(cloudEntry.goals) ? cloudEntry.goals : [];
+                tasks = Array.isArray(cloudEntry.tasks) ? cloudEntry.tasks : [];
+                reviews = Array.isArray(cloudEntry.reviews) ? cloudEntry.reviews : [];
+                localUpdatedAt = cloudEntry.updatedAt || Date.now();
+
+                localStorage.setItem(profileKey(id), JSON.stringify({
+                    projects, goals, tasks, reviews, updatedAt: localUpdatedAt
+                }));
+
+                enterProfile(id);
+                return;
+            }
+        } catch (e) {
+            console.error(e);
+            setSyncStatus('⚠️ Нет связи с облаком');
+        }
+    }
 
     if (p) {
         if (p.pin) {
@@ -3059,10 +3259,7 @@ function loginOrRegister() {
         return;
     }
 
-    if (pin && !/^\d{4,6}$/.test(pin)) {
-        return alert('PIN должен быть 4–6 цифр (или оставь пустым)');
-    }
-
+    // Создаём новый профиль
     const id = uid();
     profiles.push({ id, name, pin: pin || '', createdAt: Date.now() });
     saveProfiles();
@@ -3070,13 +3267,14 @@ function loginOrRegister() {
     if (profiles.length === 1) {
         try {
             const guestData = JSON.parse(localStorage.getItem('orbit_data_guest') || 'null');
-            if (guestData && ((guestData.projects || []).length || (guestData.goals || []).length || (guestData.tasks || []).length || (guestData.reviews || []).length)) {
+            if (hasAnyData(guestData)) {
                 localStorage.setItem(profileKey(id), JSON.stringify(guestData));
             }
         } catch (e) {}
     }
 
     enterProfile(id);
+    setTimeout(() => scheduleCloudPush(), 300);
 }
 
 function enterGuest() {
@@ -3086,6 +3284,7 @@ function enterGuest() {
     renderAll();
     updateProfileBar();
     closeAuth();
+    setSyncStatus('👤 Локальный гость');
 }
 
 const authLoginBtn = document.getElementById('auth-login-btn');
@@ -3129,12 +3328,18 @@ if (activeProfileId) {
         openAuth();
     } else {
         closeAuth();
+        if (activeProfileId !== 'guest') {
+            syncProfileWithCloud(true);
+        } else {
+            setSyncStatus('👤 Локальный гость');
+        }
     }
 } else {
     loadProfileData();
     renderAll();
     updateProfileBar();
     openAuth();
+    setSyncStatus('☁️ Готово');
 }
     </script>
 </body>
