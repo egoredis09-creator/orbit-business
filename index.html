@@ -89,6 +89,18 @@ nav ul li:hover, nav ul li.active {
     gap: 8px;
 }
 
+.profile-bar {
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 8px;
+    border: 1px solid var(--badge-border);
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: center;
+    background: var(--badge-bg);
+}
+.profile-bar:hover { color: var(--text); border-color: var(--accent); }
+
 .small-btn {
     width: 100%;
     padding: 10px;
@@ -272,7 +284,6 @@ html[data-theme="light"] .stat-card.stat-tasks .stat-link { color: #c62828; }
 
 .task-text { font-size: 15px; }
 
-/* Чекбокс выполнения */
 .check-box {
     width: 22px;
     height: 22px;
@@ -377,7 +388,7 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
 }
 .info-card h3 { margin-bottom: 10px; color: var(--accent); }
 .info-card p, .info-card li { color: var(--text); line-height: 1.6; font-size: 15px; opacity: 0.9; }
-.info-card ul { margin-left: 20px; margin-top: 8px; }
+.info-card ul, .info-card ol { margin-left: 20px; margin-top: 8px; }
 
 .guide-list { margin-left: 20px; line-height: 1.7; }
 .guide-list li { margin-bottom: 8px; }
@@ -712,7 +723,6 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
     font-weight: 600;
 }
 
-/* Задачи без даты в календаре */
 .cal-unscheduled {
     margin-top: 22px;
     background: var(--panel);
@@ -748,6 +758,61 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
     padding: 6px 10px;
     font-size: 12px;
     border-radius: 6px;
+}
+
+/* ===================== АВТОРИЗАЦИЯ / ПРОФИЛИ ===================== */
+.auth-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+}
+.auth-overlay.hidden { display: none; }
+
+.auth-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    width: 90%;
+    max-width: 420px;
+    color: var(--text);
+}
+.auth-card h2 { margin: 10px 0 8px; font-size: 20px; }
+.auth-card p { color: var(--text-muted); font-size: 13px; margin-bottom: 14px; line-height: 1.5; }
+.auth-card input {
+    width: 100%;
+    padding: 11px;
+    margin-bottom: 10px;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+}
+.auth-card button { width: 100%; margin-bottom: 8px; }
+
+.auth-profiles { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.auth-profile-btn {
+    text-align: left;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--badge-border);
+    background: var(--badge-bg);
+    color: var(--text);
+    cursor: pointer;
+}
+.auth-profile-btn:hover { background: var(--border); }
+
+.site-footer {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 12px;
+    text-align: center;
 }
 
 @media (max-width: 768px) {
@@ -792,11 +857,12 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
     .sidebar-footer {
         display: flex;
         flex-direction: row;
+        flex-wrap: wrap;
         gap: 8px;
         padding-top: 0;
         margin-top: 4px;
     }
-    .small-btn { padding: 8px 10px; font-size: 12px; }
+    .small-btn, .profile-bar { padding: 8px 10px; font-size: 12px; flex: 1; min-width: 120px; }
 
     .main-content {
         width: 100%;
@@ -857,73 +923,7 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
     .cal-event { font-size: 9.5px; padding: 2px 4px; }
     .cal-add-btn { opacity: 1; width: 16px; height: 16px; font-size: 13px; }
 }
- /* ===================== ПРОФИЛИ / ЗАЩИТА ===================== */
-.auth-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.85);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 2000;
-}
-.auth-overlay.hidden { display: none; }
-
-.auth-card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 24px;
-    width: 90%;
-    max-width: 420px;
-    color: var(--text);
-}
-.auth-card h2 { margin-bottom: 8px; font-size: 20px; }
-.auth-card p { color: var(--text-muted); font-size: 13px; margin-bottom: 14px; line-height: 1.5; }
-.auth-card input {
-    width: 100%;
-    padding: 11px;
-    margin-bottom: 10px;
-    background: var(--input-bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    color: var(--text);
-}
-.auth-card button { width: 100%; margin-bottom: 8px; }
-
-.auth-profiles { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
-.auth-profile-btn {
-    text-align: left;
-    padding: 10px;
-    border-radius: 8px;
-    border: 1px solid var(--badge-border);
-    background: var(--badge-bg);
-    color: var(--text);
-    cursor: pointer;
-}
-.auth-profile-btn:hover { background: var(--border); }
-
-.profile-bar {
-    font-size: 12px;
-    color: var(--text-muted);
-    padding: 7px 8px;
-    border: 1px solid var(--badge-border);
-    border-radius: 8px;
-    margin-bottom: 6px;
-    cursor: pointer;
-    text-align: center;
-}
-.profile-bar:hover { color: var(--text); border-color: var(--accent); }
-
-.site-footer {
-    margin-top: 40px;
-    padding-top: 16px;
-    border-top: 1px solid var(--border);
-    color: var(--text-muted);
-    font-size: 12px;
-    text-align: center;
-}
- </style>
+    </style>
 </head>
 <body>
 
@@ -941,7 +941,7 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
                 <li class="nav-item" data-target="reviews">Итоги</li>
             </ul>
         </nav>
-                <div class="sidebar-footer">
+        <div class="sidebar-footer">
             <div id="profile-bar" class="profile-bar">👤 Войти / профиль</div>
             <button id="theme-toggle-btn" class="small-btn">🌙 Тёмная тема</button>
             <button id="enable-notifications-btn" class="small-btn">🔔 Включить уведомления</button>
@@ -1266,7 +1266,7 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
 
             <div class="data-tools">
                 <h3>Резервная копия данных</h3>
-                <p>Скачай файл, чтобы сохранить все проекты, цели и задачи. Или загрузи ранее сохранённый файл.</p>
+                <p>Скачай файл, чтобы сохранить все проекты, цели и задачи. Или загрузи ранее сохранённый файл. (Твои данные также автосохраняются в браузере.)</p>
                 <button id="export-data-btn" class="action-btn">Скачать резервную копию (.txt)</button>
                 <label class="import-label">
                     Импорт данных:
@@ -1275,7 +1275,8 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
             </div>
         </div>
 
-            <footer class="site-footer">© 2026 ORBIT ONE · ORBIT BUSINESS. Все права защищены.</footer>
+        <footer class="site-footer">© 2026 ORBIT ONE · ORBIT BUSINESS. Все права защищены.</footer>
+
     </main>
 
     <!-- МОДАЛЬНОЕ ОКНО -->
@@ -1290,7 +1291,8 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
         </div>
     </div>
 
-          <div id="auth-overlay" class="auth-overlay hidden">
+    <!-- ОКНО ВХОДА -->
+    <div id="auth-overlay" class="auth-overlay">
         <div class="auth-card">
             <div class="logo">ORBIT</div>
             <h2>Вход в ORBIT BUSINESS</h2>
@@ -1302,23 +1304,64 @@ html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; 
             <div id="auth-profiles" class="auth-profiles"></div>
         </div>
     </div>
-   <script>
-// ===================== ДАННЫЕ =====================
+
+    <script>
+// ===================== ДАННЫЕ И ПРОФИЛИ =====================
 let projects = [];
 let goals = [];
 let tasks = [];
 let reviews = [];
+let profiles = [];
+let activeProfileId = null;
 
-try { projects = JSON.parse(localStorage.getItem('orbit_projects_v21')) || []; } catch (e) {}
-try { goals = JSON.parse(localStorage.getItem('orbit_goals_v21')) || []; } catch (e) {}
-try { tasks = JSON.parse(localStorage.getItem('orbit_tasks_v21')) || []; } catch (e) {}
-try { reviews = JSON.parse(localStorage.getItem('orbit_reviews_v21')) || []; } catch (e) {}
+try { profiles = JSON.parse(localStorage.getItem('orbit_profiles_v1')) || []; } catch (e) {}
+try { activeProfileId = localStorage.getItem('orbit_active_profile_v1') || null; } catch (e) {}
+
+function profileKey(id) {
+    return 'orbit_data_' + (id || 'guest');
+}
+
+function loadProfileData() {
+    projects = [];
+    goals = [];
+    tasks = [];
+    reviews = [];
+    const keyId = activeProfileId || 'guest';
+    try {
+        let data = JSON.parse(localStorage.getItem(profileKey(keyId))) || null;
+
+        // Однократный перенос старых данных, если их ещё нет в профиле
+        if ((!data || (!data.projects?.length && !data.goals?.length && !data.tasks?.length && !data.reviews?.length))) {
+            const oldProjects = JSON.parse(localStorage.getItem('orbit_projects_v21') || '[]');
+            const oldGoals = JSON.parse(localStorage.getItem('orbit_goals_v21') || '[]');
+            const oldTasks = JSON.parse(localStorage.getItem('orbit_tasks_v21') || '[]');
+            const oldReviews = JSON.parse(localStorage.getItem('orbit_reviews_v21') || '[]');
+            if (oldProjects.length || oldGoals.length || oldTasks.length || oldReviews.length) {
+                data = { projects: oldProjects, goals: oldGoals, tasks: oldTasks, reviews: oldReviews };
+                localStorage.setItem(profileKey(keyId), JSON.stringify(data));
+            }
+        }
+
+        if (data) {
+            projects = Array.isArray(data.projects) ? data.projects : [];
+            goals = Array.isArray(data.goals) ? data.goals : [];
+            tasks = Array.isArray(data.tasks) ? data.tasks : [];
+            reviews = Array.isArray(data.reviews) ? data.reviews : [];
+        }
+    } catch (e) {}
+}
 
 function saveData() {
-    localStorage.setItem('orbit_projects_v21', JSON.stringify(projects));
-    localStorage.setItem('orbit_goals_v21', JSON.stringify(goals));
-    localStorage.setItem('orbit_tasks_v21', JSON.stringify(tasks));
-    localStorage.setItem('orbit_reviews_v21', JSON.stringify(reviews));
+    const keyId = activeProfileId || 'guest';
+    localStorage.setItem(profileKey(keyId), JSON.stringify({ projects, goals, tasks, reviews }));
+}
+
+function saveProfiles() {
+    localStorage.setItem('orbit_profiles_v1', JSON.stringify(profiles));
+}
+
+function getActiveProfile() {
+    return profiles.find(p => p.id === activeProfileId) || null;
 }
 
 function uid() {
@@ -2705,7 +2748,7 @@ if (importInput) {
                 renderAll();
                 alert('Данные успешно импортированы!');
             } catch (err) {
-                alert('Не удалось прочитать файл. Убедитесь, что это JSON-резервная копия ORBIT BUSINESS.');
+                alert('Не удалось прочитать файл. Убедитесь, что это резервная копия ORBIT BUSINESS.');
             }
         };
         reader.readAsText(file);
@@ -2936,10 +2979,163 @@ if (smartSortBtn) {
     smartSortBtn.addEventListener('click', smartSortTasks);
 }
 
+// ===================== ПРОФИЛИ =====================
+function updateProfileBar() {
+    const bar = document.getElementById('profile-bar');
+    if (!bar) return;
+    if (activeProfileId === 'guest') {
+        bar.textContent = '👤 Гость · сменить';
+    } else {
+        const p = getActiveProfile();
+        bar.textContent = p ? `👤 ${p.name} · сменить` : '👤 Войти / профиль';
+    }
+    bar.onclick = openAuth;
+}
+
+function openAuth() {
+    const ov = document.getElementById('auth-overlay');
+    if (ov) ov.classList.remove('hidden');
+    renderAuthProfiles();
+}
+
+function closeAuth() {
+    const ov = document.getElementById('auth-overlay');
+    if (ov) ov.classList.add('hidden');
+}
+
+function renderAuthProfiles() {
+    const box = document.getElementById('auth-profiles');
+    if (!box) return;
+    box.innerHTML = '';
+    if (!profiles.length) return;
+
+    const title = document.createElement('p');
+    title.textContent = 'Существующие профили (нажми, чтобы войти):';
+    title.style.margin = '10px 0 4px';
+    box.appendChild(title);
+
+    profiles.forEach(p => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'auth-profile-btn';
+        b.textContent = p.name + (p.pin ? ' 🔒' : '');
+        b.onclick = () => {
+            if (p.pin) {
+                const pin = prompt('Введите PIN для профиля «' + p.name + '»');
+                if (pin === null) return;
+                if (pin !== p.pin) return alert('Неверный PIN');
+            }
+            enterProfile(p.id);
+        };
+        box.appendChild(b);
+    });
+}
+
+function enterProfile(id) {
+    activeProfileId = id;
+    localStorage.setItem('orbit_active_profile_v1', id);
+    loadProfileData();
+    renderAll();
+    updateProfileBar();
+    closeAuth();
+}
+
+function loginOrRegister() {
+    const nameEl = document.getElementById('auth-name');
+    const pinEl = document.getElementById('auth-pin');
+    const name = (nameEl?.value || '').trim();
+    const pin = (pinEl?.value || '').trim();
+
+    if (!name) return alert('Введите имя профиля');
+
+    let p = profiles.find(x => x.name.toLowerCase() === name.toLowerCase());
+
+    if (p) {
+        if (p.pin) {
+            if (!pin) return alert('У этого профиля есть PIN — введите его');
+            if (p.pin !== pin) return alert('Неверный PIN');
+        }
+        enterProfile(p.id);
+        return;
+    }
+
+    if (pin && !/^\d{4,6}$/.test(pin)) {
+        return alert('PIN должен быть 4–6 цифр (или оставь пустым)');
+    }
+
+    const id = uid();
+    profiles.push({ id, name, pin: pin || '', createdAt: Date.now() });
+    saveProfiles();
+
+    if (profiles.length === 1) {
+        try {
+            const guestData = JSON.parse(localStorage.getItem('orbit_data_guest') || 'null');
+            if (guestData && ((guestData.projects || []).length || (guestData.goals || []).length || (guestData.tasks || []).length || (guestData.reviews || []).length)) {
+                localStorage.setItem(profileKey(id), JSON.stringify(guestData));
+            }
+        } catch (e) {}
+    }
+
+    enterProfile(id);
+}
+
+function enterGuest() {
+    activeProfileId = 'guest';
+    localStorage.setItem('orbit_active_profile_v1', 'guest');
+    loadProfileData();
+    renderAll();
+    updateProfileBar();
+    closeAuth();
+}
+
+const authLoginBtn = document.getElementById('auth-login-btn');
+if (authLoginBtn) authLoginBtn.onclick = loginOrRegister;
+
+const authGuestBtn = document.getElementById('auth-guest-btn');
+if (authGuestBtn) authGuestBtn.onclick = enterGuest;
+
+const authPinEl = document.getElementById('auth-pin');
+if (authPinEl) {
+    authPinEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') loginOrRegister();
+    });
+}
+
+const authNameEl = document.getElementById('auth-name');
+if (authNameEl) {
+    authNameEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') loginOrRegister();
+    });
+}
+
+// ===================== ЗАЩИТА =====================
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+document.addEventListener('keydown', (e) => {
+    const key = (e.key || '').toUpperCase();
+    if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(key)) || (e.ctrlKey && key === 'U')) {
+        e.preventDefault();
+    }
+});
+
 // ===================== СТАРТ =====================
 initTheme();
 updateGreeting();
-renderAll();
+
+if (activeProfileId) {
+    loadProfileData();
+    renderAll();
+    updateProfileBar();
+    if (!getActiveProfile() && activeProfileId !== 'guest') {
+        openAuth();
+    } else {
+        closeAuth();
+    }
+} else {
+    loadProfileData();
+    renderAll();
+    updateProfileBar();
+    openAuth();
+}
     </script>
 </body>
 </html>
