@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>ORBIT Cover 640x360</title>
+<style>
+  body {
+    background: #090a0f;
+    color: #fff;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+    gap: 16px;
+  }
+  canvas {
+    border: 1px solid #333;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(77, 166, 255, 0.2);
+  }
+  button {
+    padding: 12px 24px;
+    background: #4da6ff;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  button:hover { background: #3388dd; }
+</style>
+</head>
+<body>
+
+<canvas id="c" width="640" height="360"></canvas>
+<button onclick="download()">Скачать PNG 640×360</button>
+
+<script>
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+
+// 1. Фон
+const bg = ctx.createLinearGradient(0, 0, 640, 360);
+bg.addColorStop(0, '#0b0e14');
+bg.addColorStop(0.6, '#121722');
+bg.addColorStop(1, '#0b0e14');
+ctx.fillStyle = bg;
+ctx.fillRect(0, 0, 640, 360);
+
+// 2. Звёзды на фоне
+ctx.fillStyle = 'rgba(255,255,255,0.25)';
+for (let i = 0; i < 45; i++) {
+  const x = (i * 97) % 640;
+  const y = (i * 53) % 360;
+  const r = (i % 3) * 0.6 + 0.5;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// 3. Свечение орбиты
+const glow = ctx.createRadialGradient(480, 180, 10, 480, 180, 170);
+glow.addColorStop(0, 'rgba(77, 166, 255, 0.25)');
+glow.addColorStop(0.5, 'rgba(255, 159, 10, 0.08)');
+glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+ctx.fillStyle = glow;
+ctx.fillRect(280, 0, 360, 360);
+
+// 4. Центральный шар (ядро)
+const core = ctx.createRadialGradient(475, 170, 4, 490, 185, 38);
+core.addColorStop(0, '#ffffff');
+core.addColorStop(0.35, '#4da6ff');
+core.addColorStop(1, '#0a2540');
+ctx.beginPath();
+ctx.arc(480, 180, 34, 0, Math.PI * 2);
+ctx.fillStyle = core;
+ctx.fill();
+
+// 5. Орбитальные кольца
+function orbit(rx, ry, rot, color, dash) {
+  ctx.save();
+  ctx.translate(480, 180);
+  ctx.rotate(rot);
+  ctx.beginPath();
+  ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  if (dash) ctx.setLineDash(dash);
+  ctx.stroke();
+  ctx.restore();
+}
+
+orbit(130, 52, -0.35, 'rgba(77,166,255,0.65)', [6, 6]);
+orbit(175, 70, -0.35, 'rgba(255,159,10,0.5)');
+orbit(215, 88, -0.35, 'rgba(255,69,58,0.4)', [4, 8]);
+
+// 6. Точки на орбитах (Проекты / Цели / Задачи)
+function node(x, y, color) {
+  ctx.beginPath();
+  ctx.arc(x, y, 10, 0, Math.PI * 2);
+  ctx.fillStyle = color + '33';
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+
+node(360, 130, '#0a84ff'); // Проект
+node(585, 115, '#ff9f0a'); // Цель
+node(545, 265, '#ff453a'); // Задача
+node(415, 250, '#30d158'); // Готово
+
+// 7. Текст слева
+ctx.fillStyle = '#4da6ff';
+ctx.font = 'bold 15px Segoe UI, Arial';
+ctx.fillText('ORBIT ONE', 42, 88);
+
+ctx.fillStyle = '#ffffff';
+ctx.font = 'bold 36px Segoe UI, Arial';
+ctx.fillText('ORBIT BUSINESS', 40, 132);
+
+ctx.fillStyle = '#aaaaaa';
+ctx.font = '15px Segoe UI, Arial';
+ctx.fillText('Your Life. Your Goals. Your Orbit.', 42, 160);
+
+// 8. Плашки-теги
+function tag(x, y, text, color) {
+  ctx.fillStyle = color + '22';
+  ctx.strokeStyle = color + '88';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(x, y, ctx.measureText(text).width + 24, 28, 8);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = color;
+  ctx.font = 'bold 12px Segoe UI, Arial';
+  ctx.fillText(text, x + 12, y + 18);
+}
+
+ctx.font = 'bold 12px Segoe UI, Arial';
+tag(42, 190, 'Проекты', '#4da6ff');
+tag(132, 190, 'Цели', '#ff9f0a');
+tag(198, 190, 'Матрица', '#ff453a');
+tag(282, 190, 'Календарь', '#30d158');
+
+// 9. Нижняя подпись
+ctx.fillStyle = 'rgba(255,255,255,0.35)';
+ctx.font = '12px Segoe UI, Arial';
+ctx.fillText('Планировщик проектов, целей и задач в Telegram', 42, 325);
+
+function download() {
+  const link = document.createElement('a');
+  link.download = 'orbit-business-640x360.png';
+  link.href = c.toDataURL('image/png');
+  link.click();
+}
+</script>
+</body>
+</html>

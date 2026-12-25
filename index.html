@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ORBIT BUSINESS</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--bg:#121212;--panel:#1e1e1e;--panel2:#181818;--border:#333;--text:#fff;--muted:#aaa;--accent:#4da6ff;--accent2:#3388dd;--input:#1e1e1e;--badge:#2a2a2a;--badgeb:#444}
 html[data-theme="light"]{--bg:#f4f6f9;--panel:#fff;--panel2:#fff;--border:#d9dee6;--text:#1a1d21;--muted:#5b6472;--accent:#1a73e8;--accent2:#1558b0;--input:#fff;--badge:#eef1f5;--badgeb:#cfd6df}
@@ -33,7 +34,7 @@ h1{font-size:28px;margin-bottom:4px}header p{color:var(--muted);margin-bottom:20
 .add-row{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:flex-end}
 .add-row input,.add-row select,.filter-row select{padding:10px;background:var(--input);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none}
 .add-row input[type="text"]{flex:1;min-width:160px}
-.btn{padding:10px 16px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+.btn{padding:10px 16px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
 .btn:hover{background:var(--accent2)}
 .filter-row{display:flex;gap:8px;align-items:center;margin-bottom:14px;color:var(--muted);font-size:13px;flex-wrap:wrap}
 .list{list-style:none}
@@ -93,7 +94,6 @@ h1{font-size:28px;margin-bottom:4px}header p{color:var(--muted);margin-bottom:20
 .auth-ov.hidden{display:none}
 .auth-box{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:26px;width:90%;max-width:400px;text-align:center}
 .auth-box p{color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:16px}
-.tg-wrap{display:flex;justify-content:center;margin:14px 0}
 .footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:12px;text-align:center}
 @media(max-width:768px){
 body{flex-direction:column}
@@ -253,20 +253,13 @@ nav li{white-space:nowrap;padding:7px 10px;font-size:13px;margin:0;background:va
 </div>
 </div>
 
-<div id="auth-overlay" class="auth-overlay auth-ov hidden">
+<div id="auth-overlay" class="auth-ov hidden">
 <div class="auth-box">
 <div class="logo">ORBIT</div>
 <h2 style="margin:8px 0">Вход в ORBIT BUSINESS</h2>
-<p>Войди через Telegram, чтобы проекты, цели и задачи синхронизировались на всех устройствах.</p>
-<div class="tg-wrap">
-<script async src="https://telegram.org/js/telegram-widget.js?22"
- data-telegram-login="Orbitbusiness_bot"
- data-size="large"
- data-radius="10"
- data-auth-url="https://orbit-business-orpin.vercel.app/api/auth"
- data-request-access="write"></script>
-</div>
-<p style="font-size:11px;opacity:.7">Если кнопка не видна — обнови страницу и проверь домен в BotFather.</p>
+<p>Открой приложение внутри Telegram — вход и синхронизация произойдут автоматически.</p>
+<a href="https://t.me/Orbitbusiness_bot/orbit" target="_blank" class="btn" style="padding:12px 20px">Открыть в Telegram</a>
+<p style="font-size:11px;opacity:.7;margin-top:12px">Если ты уже внутри Telegram — просто обнови страницу.</p>
 </div>
 </div>
 
@@ -277,6 +270,7 @@ let tgName=localStorage.getItem('orbit_tg_name')||'';
 let saveTimer=null;
 let calDate=new Date(),calProj='all';
 const calTypes={task:true,goal:true,project:true};
+const tg=window.Telegram?.WebApp;
 
 const $=id=>document.getElementById(id);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -361,11 +355,11 @@ function renderProj(){
   const left=document.createElement('div'); left.className='left';
   left.innerHTML=`<b>${esc(p.name)}</b>`+(p.desc?`<span class="badge">${esc(p.desc)}</span>`:'')+(p.deadline?`<span class="badge b-dead">Дата готового проекта: ${p.deadline}</span>`:'')+`<span class="badge b-project">Целей: ${goals.filter(g=>g.projectId===p.id).length} · Задач: ${tasks.filter(t=>t.projectId===p.id&&!t.completed).length}</span>`;
   const act=document.createElement('div');
-  act.innerHTML=`<button class="icon" data-e="p" data-id="${p.id}">✎</button><button class="icon del" data-d="p" data-id="${p.id}">✕</button>`;
+  act.innerHTML=`<button class="icon" data-e="${p.id}">✎</button><button class="icon del" data-d="${p.id}">✕</button>`;
   li.append(left,act); ul.append(li);
  });
- ul.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editProj(b.dataset.id));
- ul.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ if(confirm('Удалить проект?')){ projects=projects.filter(x=>x.id!==b.dataset.id); save(); renderAll(); } });
+ ul.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editProj(b.dataset.e));
+ ul.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ if(confirm('Удалить проект?')){ projects=projects.filter(x=>x.id!==b.dataset.d); save(); renderAll(); } });
 }
 
 function renderGoals(){
@@ -592,17 +586,41 @@ function checkRem(){
 }
 setInterval(checkRem,30000);
 
-function init(){
+async function authMiniApp(){
+ if(!tg||!tg.initData) return false;
+ try{ tg.ready(); tg.expand(); }catch(e){}
+ setSync('⏳ Вход через Telegram...');
+ try{
+  const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData})});
+  if(!r.ok) throw 0;
+  const d=await r.json();
+  if(d.token){
+   tgToken=d.token; tgName=d.name||'';
+   localStorage.setItem('orbit_tg_token',tgToken);
+   localStorage.setItem('orbit_tg_name',tgName);
+   closeAuth(); updateBar(); await cloudLoad();
+   return true;
+  }
+ }catch(e){ console.error(e); setSync('⚠️ Ошибка входа'); }
+ return false;
+}
+
+async function init(){
  const th=localStorage.getItem('orbit_theme')||'dark';
  document.documentElement.setAttribute('data-theme',th);
  $('theme-btn').textContent=th==='dark'?'🌙 Тёмная тема':'☀️ Светлая тема';
  const h=new Date().getHours(); $('greet').textContent=h<12?'Доброе утро!':h<18?'Добрый день!':'Добрый вечер!';
- const params=new URLSearchParams(location.search);
- const tok=params.get('tg_token');
- if(tok){ tgToken=tok; localStorage.setItem('orbit_tg_token',tok); history.replaceState({},'','/'); }
  try{ const b=JSON.parse(localStorage.getItem('orbit_backup')||'null'); if(b){ projects=b.projects||[];goals=b.goals||[];tasks=b.tasks||[];reviews=b.reviews||[]; } }catch(e){}
  renderAll(); updateBar();
- if(tgToken){ closeAuth(); cloudLoad(); } else { openAuth(); }
+
+ if(tg&&tg.initData){
+  const ok=await authMiniApp();
+  if(!ok&&tgToken){ closeAuth(); cloudLoad(); } else if(!ok){ openAuth(); }
+ } else if(tgToken){
+  closeAuth(); cloudLoad();
+ } else {
+  openAuth();
+ }
 }
 init();
 </script>
