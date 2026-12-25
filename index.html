@@ -1,3346 +1,610 @@
 <!DOCTYPE html>
 <html lang="ru" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ORBIT BUSINESS</title>
-    <style>
-:root {
-    --bg: #121212;
-    --panel: #1e1e1e;
-    --panel-2: #181818;
-    --border: #333;
-    --text: #ffffff;
-    --text-muted: #aaaaaa;
-    --accent: #4da6ff;
-    --accent-hover: #3388dd;
-    --input-bg: #1e1e1e;
-    --badge-bg: #2a2a2a;
-    --badge-border: #444;
-}
-
-html[data-theme="light"] {
-    --bg: #f4f6f9;
-    --panel: #ffffff;
-    --panel-2: #ffffff;
-    --border: #d9dee6;
-    --text: #1a1d21;
-    --text-muted: #5b6472;
-    --accent: #1a73e8;
-    --accent-hover: #1558b0;
-    --input-bg: #ffffff;
-    --badge-bg: #eef1f5;
-    --badge-border: #cfd6df;
-}
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
-
-body {
-    display: flex;
-    background-color: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    transition: background-color 0.25s, color 0.25s;
-}
-
-.sidebar {
-    width: 250px;
-    background-color: var(--panel);
-    padding: 20px;
-    border-right: 1px solid var(--border);
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-}
-
-.logo {
-    font-size: 24px;
-    font-weight: bold;
-    margin-bottom: 30px;
-    color: var(--accent);
-}
-
-nav ul { list-style: none; }
-
-nav ul li {
-    padding: 12px 15px;
-    margin-bottom: 8px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background 0.2s;
-}
-
-nav ul li:hover, nav ul li.active {
-    background-color: var(--badge-bg);
-    color: var(--accent);
-    font-weight: 600;
-}
-
-.sidebar-footer {
-    margin-top: auto;
-    padding-top: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.profile-bar {
-    font-size: 12px;
-    color: var(--text-muted);
-    padding: 8px;
-    border: 1px solid var(--badge-border);
-    border-radius: 8px;
-    cursor: pointer;
-    text-align: center;
-    background: var(--badge-bg);
-}
-.profile-bar:hover { color: var(--text); border-color: var(--accent); }
-
-.sync-status {
-    font-size: 11px;
-    color: var(--text-muted);
-    text-align: center;
-    padding: 2px 0;
-}
-
-.small-btn {
-    width: 100%;
-    padding: 10px;
-    background: var(--badge-bg);
-    color: var(--text-muted);
-    border: 1px solid var(--badge-border);
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 13px;
-    transition: 0.2s;
-}
-.small-btn:hover { background: var(--border); color: var(--text); }
-
-.main-content {
-    flex-grow: 1;
-    padding: 40px;
-    overflow-y: auto;
-}
-
-.page { display: none; }
-.page.active { display: block; }
-
-header h1 { font-size: 30px; margin-bottom: 5px; }
-header p { color: var(--text-muted); margin-bottom: 25px; }
-
-.hierarchy-hint {
-    background: var(--badge-bg);
-    border: 1px solid var(--badge-border);
-    padding: 12px 16px;
-    border-radius: 10px;
-    margin-bottom: 25px;
-    font-size: 14px;
-    color: var(--text);
-}
-
-.search-bar { margin-bottom: 15px; }
-.search-bar input {
-    width: 100%;
-    max-width: 600px;
-    padding: 12px 14px;
-    background: var(--input-bg);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    color: var(--text);
-    font-size: 15px;
-    outline: none;
-}
-.search-bar input:focus { border-color: var(--accent); }
-
-.search-results { margin-bottom: 25px; max-width: 600px; }
-.search-results .item-list li { background: var(--panel); }
-
-.stats { display: flex; gap: 20px; margin-bottom: 35px; }
-
-.stat-card {
-    background-color: var(--panel);
-    padding: 22px;
-    border-radius: 12px;
-    flex: 1;
-    border: 1px solid var(--border);
-    border-top: 3px solid var(--border);
-    position: relative;
-    transition: transform 0.15s, border-color 0.15s;
-}
-
-.stat-card.clickable { cursor: pointer; }
-.stat-card.clickable:hover { transform: translateY(-3px); }
-.stat-card h2 { font-size: 32px; margin-bottom: 5px; }
-.stat-card p { color: var(--text-muted); font-size: 14px; }
-.stat-link { display: block; margin-top: 12px; font-size: 12px; }
-
-.stat-card.stat-projects { border-top-color: #0a84ff; }
-.stat-card.stat-projects h2, .stat-card.stat-projects .stat-link { color: #0a84ff; }
-
-.stat-card.stat-goals { border-top-color: #ff9f0a; }
-.stat-card.stat-goals h2, .stat-card.stat-goals .stat-link { color: #ff9f0a; }
-
-.stat-card.stat-tasks { border-top-color: #ff453a; }
-.stat-card.stat-tasks h2, .stat-card.stat-tasks .stat-link { color: #ff453a; }
-
-html[data-theme="light"] .stat-card.stat-projects h2,
-html[data-theme="light"] .stat-card.stat-projects .stat-link { color: #0a66c2; }
-html[data-theme="light"] .stat-card.stat-goals h2,
-html[data-theme="light"] .stat-card.stat-goals .stat-link { color: #b25e00; }
-html[data-theme="light"] .stat-card.stat-tasks h2,
-html[data-theme="light"] .stat-card.stat-tasks .stat-link { color: #c62828; }
-
-.add-container {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
-    align-items: flex-end;
-}
-
-.add-container input,
-.add-container select,
-.filter-bar select {
-    padding: 11px 12px;
-    background-color: var(--input-bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    color: var(--text);
-    font-size: 14px;
-    outline: none;
-}
-
-.add-container input:focus,
-.add-container select:focus { border-color: var(--accent); }
-.add-container input[type="text"] { min-width: 200px; flex-grow: 1; }
-
-.add-container button,
-.action-btn {
-    padding: 11px 18px;
-    background-color: var(--accent);
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.add-container button:hover,
-.action-btn:hover { background-color: var(--accent-hover); }
-
-.date-field-label {
-    display: flex;
-    flex-direction: column;
-    font-size: 12px;
-    color: var(--text-muted);
-    gap: 4px;
-}
-.date-field-label input {
-    padding: 11px 12px;
-    background: var(--input-bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    color: var(--text);
-    font-size: 14px;
-}
-
-.filter-bar {
-    margin-bottom: 18px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--text-muted);
-    font-size: 14px;
-    flex-wrap: wrap;
-}
-
-.item-list { list-style: none; }
-
-.item-list li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    background-color: var(--panel);
-    padding: 14px;
-    margin-bottom: 10px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    color: var(--text);
-}
-
-.item-list li.completed { opacity: 0.65; }
-.item-list li.completed .task-text { text-decoration: line-through; }
-
-.item-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    cursor: default;
-    flex-grow: 1;
-    flex-wrap: wrap;
-}
-
-.task-text { font-size: 15px; }
-
-.check-box {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    border: 2px solid var(--text-muted);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    flex-shrink: 0;
-    font-size: 14px;
-    font-weight: 700;
-    color: transparent;
-    transition: 0.15s;
-    background: transparent;
-}
-.check-box:hover { border-color: var(--accent); }
-.check-box.done {
-    background: #30d158;
-    border-color: #30d158;
-    color: #fff;
-}
-
-.badge {
-    font-size: 11px;
-    padding: 3px 8px;
-    border-radius: 6px;
-    background: var(--badge-bg);
-    color: var(--text-muted);
-    border: 1px solid var(--badge-border);
-}
-
-.badge-project { background: #1d334a; color: #8ec5ff; border-color: #2b5278; }
-.badge-goal { background: #33291a; color: #ffd166; border-color: #5c4824; }
-.badge-deadline { background: #33291a; color: #ffd166; border-color: #5c4824; }
-.badge-overdue { background: #4a1d1d; color: #ff8080; border-color: #7a2e2e; }
-.badge-reminder { background: #1f3d2b; color: #75e09e; border-color: #2d6645; }
-
-html[data-theme="light"] .badge-project { background: #e7f0ff; color: #1a5fb4; border-color: #b9d4f5; }
-html[data-theme="light"] .badge-goal,
-html[data-theme="light"] .badge-deadline { background: #fff5e0; color: #8a5a00; border-color: #f0d6a0; }
-html[data-theme="light"] .badge-overdue { background: #ffe8e8; color: #b3261e; border-color: #f3b9b6; }
-html[data-theme="light"] .badge-reminder { background: #e7f8ee; color: #1e7b43; border-color: #b5e3c8; }
-
-.item-actions { display: flex; gap: 4px; }
-
-.icon-btn {
-    background: transparent;
-    border: none;
-    color: var(--text-muted);
-    font-size: 16px;
-    cursor: pointer;
-    padding: 4px 6px;
-    border-radius: 6px;
-}
-.icon-btn:hover { background: var(--badge-bg); color: var(--text); }
-.icon-btn.delete:hover { color: #ff4d4d; }
-
-.matrix-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-}
-
-.quadrant {
-    background: var(--panel-2);
-    border-radius: 12px;
-    padding: 15px;
-    border-top: 4px solid #555;
-    min-height: 180px;
-    border-left: 1px solid var(--border);
-    border-right: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-}
-
-.quadrant.q1 { border-top-color: #ff4d4d; }
-.quadrant.q2 { border-top-color: #ffd43b; }
-.quadrant.q3 { border-top-color: #51cf66; }
-.quadrant.q4 { border-top-color: #868e96; }
-
-.quadrant-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 12px;
-}
-.quadrant-header h3 { font-size: 16px; }
-.quadrant-header small { color: var(--text-muted); font-size: 12px; }
-
-.matrix-grid.hide-q1 .quadrant.q1,
-.matrix-grid.hide-q2 .quadrant.q2,
-.matrix-grid.hide-q3 .quadrant.q3,
-.matrix-grid.hide-q4 .quadrant.q4 { display: none; }
-
-.info-card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 20px;
-    margin-bottom: 20px;
-    max-width: 900px;
-}
-.info-card h3 { margin-bottom: 10px; color: var(--accent); }
-.info-card p, .info-card li { color: var(--text); line-height: 1.6; font-size: 15px; opacity: 0.9; }
-.info-card ul, .info-card ol { margin-left: 20px; margin-top: 8px; }
-
-.guide-list { margin-left: 20px; line-height: 1.7; }
-.guide-list li { margin-bottom: 8px; }
-
-.timer-display {
-    margin-top: 12px;
-    font-size: 24px;
-    font-weight: bold;
-    color: #ffd43b;
-}
-
-#micro-task-input {
-    padding: 11px;
-    background: var(--input-bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    color: var(--text);
-    margin-right: 10px;
-    width: 260px;
-}
-
-.micro-step-row {
-    margin-bottom: 14px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--border);
-}
-.micro-step-row:last-child { border-bottom: none; }
-.micro-step-row label {
-    display: block;
-    font-size: 12px;
-    color: var(--text-muted);
-    margin-bottom: 4px;
-}
-
-.review-stats {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 15px;
-    margin-bottom: 20px;
-    color: var(--text);
-    font-size: 14px;
-    line-height: 1.6;
-}
-
-.modal {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.7);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-}
-.modal.hidden { display: none; }
-
-.modal-content {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 24px;
-    width: 90%;
-    max-width: 500px;
-    color: var(--text);
-    max-height: 90vh;
-    overflow-y: auto;
-}
-.modal-content h3 { margin-bottom: 15px; }
-.modal-content input, .modal-content select, .modal-content textarea {
-    width: 100%;
-    padding: 10px;
-    margin-bottom: 12px;
-    background: var(--input-bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    color: var(--text);
-}
-.modal-content label {
-    display: block;
-    font-size: 12px;
-    color: var(--text-muted);
-    margin-bottom: 4px;
-}
-.modal-actions { display: flex; gap: 10px; margin-top: 10px; }
-.cancel-btn {
-    padding: 11px 18px;
-    background: var(--badge-bg);
-    color: var(--text);
-    border: 1px solid var(--badge-border);
-    border-radius: 8px;
-    cursor: pointer;
-}
-
-.data-tools {
-    margin-top: 35px;
-    padding: 20px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    max-width: 600px;
-}
-.data-tools h3 { margin-bottom: 8px; color: var(--accent); }
-.data-tools p { color: var(--text-muted); font-size: 13px; margin-bottom: 14px; }
-
-.import-label {
-    display: block;
-    margin-top: 12px;
-    color: var(--text);
-    font-size: 14px;
-}
-.import-label input {
-    display: block;
-    margin-top: 6px;
-    color: var(--text);
-}
-
-.cal-layout { display: flex; gap: 24px; align-items: flex-start; }
-
-.cal-sidebar {
-    width: 220px;
-    flex-shrink: 0;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 16px;
-}
-
-.cal-sidebar-section { margin-bottom: 20px; }
-.cal-sidebar-section h4 {
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--text-muted);
-    margin-bottom: 10px;
-}
-
-.cal-cat-list { list-style: none; }
-.cal-cat-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 8px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 14px;
-    color: var(--text);
-    transition: background 0.15s;
-    margin-bottom: 2px;
-}
-.cal-cat-item:hover { background: var(--badge-bg); }
-.cal-cat-item.active { font-weight: 600; }
-.cal-cat-item.inactive { opacity: 0.35; }
-
-.cal-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    display: inline-block;
-}
-.dot-task { background: #ff453a; }
-.dot-goal { background: #ff9f0a; }
-.dot-project { background: #0a84ff; }
-
-.cal-add-global-btn { width: 100%; padding: 10px; font-size: 13px; }
-
-.cal-main { flex-grow: 1; min-width: 0; }
-
-.cal-toolbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.cal-title-wrap h1 {
-    font-size: 32px;
-    font-weight: 700;
-    margin: 0;
-    letter-spacing: -0.02em;
-}
-
-.cal-nav-btns { display: flex; align-items: center; gap: 6px; }
-
-.cal-nav-btn {
-    background: var(--panel);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 8px 14px;
-    font-size: 16px;
-    cursor: pointer;
-    transition: 0.15s;
-}
-.cal-nav-btn:hover { background: var(--badge-bg); border-color: var(--accent); }
-.cal-today-btn { font-size: 13px; font-weight: 600; }
-
-.cal-board {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    overflow: hidden;
-}
-
-.calendar-weekdays {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    border-bottom: 1px solid var(--border);
-    background: var(--panel-2);
-}
-.calendar-weekdays > div {
-    padding: 10px 6px;
-    text-align: center;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-muted);
-    text-transform: uppercase;
-}
-
-.calendar-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-}
-
-.calendar-day {
-    min-height: 125px;
-    border-right: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-    padding: 6px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    position: relative;
-    overflow: hidden;
-    background: var(--panel);
-}
-.calendar-day:nth-child(7n) { border-right: none; }
-.calendar-day.other-month { background: var(--panel-2); opacity: 0.55; }
-
-.cal-day-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 2px;
-}
-
-.cal-day-num {
-    font-size: 13px;
-    font-weight: 600;
-    width: 24px;
-    height: 24px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    color: var(--text);
-}
-
-.calendar-day.today .cal-day-num {
-    background: #ff3b30;
-    color: #fff;
-}
-
-.cal-add-btn {
-    background: transparent;
-    border: none;
-    color: var(--text-muted);
-    width: 20px;
-    height: 20px;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 15px;
-    line-height: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    transition: opacity 0.15s, background 0.15s;
-}
-.calendar-day:hover .cal-add-btn { opacity: 1; }
-.cal-add-btn:hover { background: var(--accent); color: #fff; }
-
-.cal-events {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    overflow-y: auto;
-}
-
-.cal-event {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    padding: 3px 6px;
-    border-radius: 5px;
-    font-size: 11.5px;
-    font-weight: 500;
-    cursor: pointer;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    line-height: 1.25;
-    transition: filter 0.15s;
-    color: #fff;
-}
-.cal-event:hover { filter: brightness(1.12); }
-
-.cal-event.type-project { background: #0a84ff; }
-.cal-event.type-goal { background: #ff9f0a; }
-.cal-event.q1 { background: #ff453a; }
-.cal-event.q2 { background: #ffd60a; color: #1a1d21; }
-.cal-event.q3 { background: #30d158; color: #0b1e10; }
-.cal-event.q4 { background: #8e8e93; }
-
-.cal-event.done { opacity: 0.45; text-decoration: line-through; }
-.cal-event-text { overflow: hidden; text-overflow: ellipsis; }
-.cal-event-check {
-    cursor: pointer;
-    font-size: 11px;
-    flex-shrink: 0;
-    opacity: 0.85;
-}
-.cal-event-check:hover { opacity: 1; }
-
-.cal-more {
-    font-size: 10.5px;
-    color: var(--text-muted);
-    padding-left: 4px;
-    font-weight: 600;
-}
-
-.cal-unscheduled {
-    margin-top: 22px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 16px;
-}
-.cal-unscheduled-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
-}
-.cal-unscheduled-header h3 { font-size: 16px; color: var(--text); }
-.cal-unscheduled-hint { font-size: 12px; color: var(--text-muted); }
-.cal-unscheduled-controls {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-}
-.cal-unscheduled-controls input[type="date"] {
-    padding: 6px 8px;
-    background: var(--input-bg);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    color: var(--text);
-    font-size: 12px;
-}
-.cal-unscheduled-controls button {
-    padding: 6px 10px;
-    font-size: 12px;
-    border-radius: 6px;
-}
-
-.auth-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.85);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 2000;
-}
-.auth-overlay.hidden { display: none; }
-
-.auth-card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 24px;
-    width: 90%;
-    max-width: 420px;
-    color: var(--text);
-}
-.auth-card h2 { margin: 10px 0 8px; font-size: 20px; }
-.auth-card p { color: var(--text-muted); font-size: 13px; margin-bottom: 14px; line-height: 1.5; }
-.auth-card input {
-    width: 100%;
-    padding: 11px;
-    margin-bottom: 10px;
-    background: var(--input-bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    color: var(--text);
-}
-.auth-card button { width: 100%; margin-bottom: 8px; }
-
-.auth-profiles { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
-.auth-profile-btn {
-    text-align: left;
-    padding: 10px;
-    border-radius: 8px;
-    border: 1px solid var(--badge-border);
-    background: var(--badge-bg);
-    color: var(--text);
-    cursor: pointer;
-}
-.auth-profile-btn:hover { background: var(--border); }
-
-.site-footer {
-    margin-top: 40px;
-    padding-top: 16px;
-    border-top: 1px solid var(--border);
-    color: var(--text-muted);
-    font-size: 12px;
-    text-align: center;
-}
-
-@media (max-width: 768px) {
-    html, body { overflow-x: hidden; width: 100%; }
-    body { flex-direction: column; }
-
-    .sidebar {
-        width: 100%;
-        max-width: 100%;
-        padding: 10px 12px;
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-    }
-
-    .logo { margin-bottom: 0; font-size: 20px; }
-
-    nav { width: 100%; min-width: 0; }
-
-    nav ul {
-        display: flex;
-        gap: 6px;
-        overflow-x: auto;
-        padding-bottom: 4px;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-    }
-    nav ul::-webkit-scrollbar { display: none; }
-
-    nav ul li {
-        margin-bottom: 0;
-        padding: 8px 12px;
-        font-size: 14px;
-        white-space: nowrap;
-        flex-shrink: 0;
-        background: var(--badge-bg);
-    }
-
-    .sidebar-footer {
-        display: flex;
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 8px;
-        padding-top: 0;
-        margin-top: 4px;
-    }
-    .small-btn, .profile-bar { padding: 8px 10px; font-size: 12px; flex: 1; min-width: 120px; }
-    .sync-status { width: 100%; }
-
-    .main-content {
-        width: 100%;
-        max-width: 100%;
-        padding: 18px 14px;
-        overflow-x: hidden;
-    }
-
-    header h1 { font-size: 24px; }
-    header p { font-size: 14px; margin-bottom: 16px; }
-
-    .stats { flex-direction: column; gap: 10px; margin-bottom: 25px; }
-    .stat-card { width: 100%; }
-    .matrix-grid { grid-template-columns: 1fr; }
-
-    .add-container { flex-direction: column; align-items: stretch; }
-    .add-container input,
-    .add-container select,
-    .add-container button,
-    .date-field-label input { width: 100%; min-width: 0; box-sizing: border-box; }
-
-    .item-list li { padding: 12px; flex-wrap: wrap; }
-    .item-left { width: 100%; justify-content: flex-start; }
-
-    #micro-task-input { width: 100%; margin-right: 0; margin-bottom: 8px; }
-
-    .cal-layout { flex-direction: column; gap: 12px; }
-    .cal-sidebar {
-        width: 100%;
-        padding: 10px;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        align-items: center;
-    }
-    .cal-sidebar-section { margin-bottom: 0; flex-grow: 1; }
-    .cal-cat-list {
-        display: flex;
-        gap: 6px;
-        overflow-x: auto;
-        flex-wrap: nowrap;
-    }
-    .cal-cat-item {
-        white-space: nowrap;
-        padding: 5px 8px;
-        font-size: 12px;
-        background: var(--badge-bg);
-    }
-    .cal-add-global-btn { width: auto; padding: 8px 12px; font-size: 12px; }
-
-    .cal-title-wrap h1 { font-size: 22px; }
-    .cal-nav-btn { padding: 6px 10px; font-size: 14px; }
-    .cal-today-btn { font-size: 12px; }
-
-    .calendar-weekdays > div { font-size: 10px; padding: 6px 2px; }
-    .calendar-day { min-height: 88px; padding: 3px; }
-    .cal-day-num { font-size: 11px; width: 19px; height: 19px; }
-    .cal-event { font-size: 9.5px; padding: 2px 4px; }
-    .cal-add-btn { opacity: 1; width: 16px; height: 16px; font-size: 13px; }
-}
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORBIT BUSINESS</title>
+<style>
+:root{--bg:#121212;--panel:#1e1e1e;--panel2:#181818;--border:#333;--text:#fff;--muted:#aaa;--accent:#4da6ff;--accent2:#3388dd;--input:#1e1e1e;--badge:#2a2a2a;--badgeb:#444}
+html[data-theme="light"]{--bg:#f4f6f9;--panel:#fff;--panel2:#fff;--border:#d9dee6;--text:#1a1d21;--muted:#5b6472;--accent:#1a73e8;--accent2:#1558b0;--input:#fff;--badge:#eef1f5;--badgeb:#cfd6df}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{display:flex;background:var(--bg);color:var(--text);min-height:100vh}
+.sidebar{width:240px;background:var(--panel);padding:20px;border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.logo{font-size:24px;font-weight:700;color:var(--accent);margin-bottom:24px}
+nav ul{list-style:none}
+nav li{padding:11px 14px;margin-bottom:6px;border-radius:8px;cursor:pointer;font-size:14px}
+nav li:hover,nav li.active{background:var(--badge);color:var(--accent);font-weight:600}
+.side-foot{margin-top:auto;padding-top:16px;display:flex;flex-direction:column;gap:8px}
+.profile-bar,.small-btn{padding:9px;border-radius:8px;border:1px solid var(--badgeb);background:var(--badge);color:var(--muted);font-size:12px;cursor:pointer;text-align:center}
+.profile-bar:hover,.small-btn:hover{color:var(--text);border-color:var(--accent)}
+.sync-status{font-size:11px;color:var(--muted);text-align:center}
+.main{flex:1;padding:36px;overflow-y:auto}
+.page{display:none}.page.active{display:block}
+h1{font-size:28px;margin-bottom:4px}header p{color:var(--muted);margin-bottom:20px;font-size:14px}
+.hint{background:var(--badge);border:1px solid var(--badgeb);padding:10px 14px;border-radius:10px;margin-bottom:20px;font-size:13px}
+.search-bar input{width:100%;max-width:560px;padding:11px 13px;background:var(--input);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;margin-bottom:16px;outline:none}
+.stats{display:flex;gap:16px;margin-bottom:28px}
+.stat-card{flex:1;background:var(--panel);padding:20px;border-radius:12px;border:1px solid var(--border);border-top:3px solid var(--border);cursor:pointer}
+.stat-card h2{font-size:28px;margin-bottom:4px}.stat-card p{color:var(--muted);font-size:13px}
+.stat-link{display:block;margin-top:8px;font-size:12px}
+.stat-projects{border-top-color:#0a84ff}.stat-projects h2,.stat-projects .stat-link{color:#0a84ff}
+.stat-goals{border-top-color:#ff9f0a}.stat-goals h2,.stat-goals .stat-link{color:#ff9f0a}
+.stat-tasks{border-top-color:#ff453a}.stat-tasks h2,.stat-tasks .stat-link{color:#ff453a}
+.add-row{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:flex-end}
+.add-row input,.add-row select,.filter-row select{padding:10px;background:var(--input);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none}
+.add-row input[type="text"]{flex:1;min-width:160px}
+.btn{padding:10px 16px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--accent2)}
+.filter-row{display:flex;gap:8px;align-items:center;margin-bottom:14px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+.list{list-style:none}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--panel);padding:12px;margin-bottom:8px;border-radius:10px;border:1px solid var(--border);flex-wrap:wrap}
+.list li.done{opacity:.6}.list li.done .t-text{text-decoration:line-through}
+.left{display:flex;align-items:center;gap:8px;flex:1;flex-wrap:wrap}
+.t-text{font-size:14px;cursor:pointer}
+.chk{width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;font-weight:700;color:transparent;flex-shrink:0}
+.chk.done{background:#30d158;border-color:#30d158;color:#fff}
+.badge{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--badge);color:var(--muted);border:1px solid var(--badgeb)}
+.b-project{background:#1d334a;color:#8ec5ff;border-color:#2b5278}
+.b-dead{background:#33291a;color:#ffd166;border-color:#5c4824}
+.b-over{background:#4a1d1d;color:#ff8080;border-color:#7a2e2e}
+.b-rem{background:#1f3d2b;color:#75e09e;border-color:#2d6645}
+.icon{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:15px;padding:4px}
+.icon:hover{color:#fff}.icon.del:hover{color:#ff4d4d}
+.matrix{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.quad{background:var(--panel2);border-radius:12px;padding:14px;border:1px solid var(--border);border-top:4px solid #555;min-height:150px}
+.q1{border-top-color:#ff4d4d}.q2{border-top-color:#ffd43b}.q3{border-top-color:#51cf66}.q4{border-top-color:#868e96}
+.q-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.q-head h3{font-size:15px}.q-head small{color:var(--muted);font-size:11px}
+.info{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px;max-width:850px}
+.info h3{color:var(--accent);margin-bottom:8px}.info li,.info p{font-size:14px;line-height:1.6;margin-left:16px}
+.cal-layout{display:flex;gap:20px;align-items:flex-start}
+.cal-side{width:200px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;flex-shrink:0}
+.cal-side h4{font-size:11px;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+.cat{display:flex;align-items:center;gap:6px;padding:6px;border-radius:6px;cursor:pointer;font-size:13px}
+.cat:hover{background:var(--badge)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.cal-main{flex:1;min-width:0}
+.cal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.cal-nav{display:flex;gap:6px}
+.cal-btn{padding:7px 12px;background:var(--panel);border:1px solid var(--border);border-radius:8px;color:var(--text);cursor:pointer;font-size:14px}
+.cal-board{background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.week{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--border);background:var(--panel2)}
+.week div{padding:8px;text-align:center;font-size:11px;color:var(--muted);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.day{min-height:105px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:5px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.day:nth-child(7n){border-right:none}
+.day.other{opacity:.45}.day.today .num{background:#ff3b30;color:#fff}
+.day-top{display:flex;justify-content:space-between;align-items:center}
+.num{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.plus{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:14px;opacity:0}
+.day:hover .plus{opacity:1}
+.ev{font-size:11px;padding:2px 5px;border-radius:4px;color:#fff;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:4px;align-items:center}
+.ev.q1{background:#ff453a}.ev.q2{background:#ffd60a;color:#1a1d21}.ev.q3{background:#30d158;color:#0b1e10}.ev.q4{background:#8e8e93}
+.ev.goal{background:#ff9f0a}.ev.proj{background:#0a84ff}.ev.done{opacity:.45;text-decoration:line-through}
+.unsched{margin-top:18px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:1000}
+.modal.hidden{display:none}
+.modal-box{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;width:90%;max-width:460px;max-height:90vh;overflow-y:auto}
+.modal-box input,.modal-box select{width:100%;padding:9px;margin-bottom:10px;background:var(--input);border:1px solid var(--border);border-radius:8px;color:var(--text)}
+.modal-box label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
+.modal-act{display:flex;gap:8px;margin-top:8px}
+.cancel{padding:10px 16px;background:var(--badge);color:var(--text);border:1px solid var(--badgeb);border-radius:8px;cursor:pointer}
+.auth-ov{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:2000}
+.auth-ov.hidden{display:none}
+.auth-box{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:26px;width:90%;max-width:400px;text-align:center}
+.auth-box p{color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:16px}
+.tg-wrap{display:flex;justify-content:center;margin:14px 0}
+.footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:12px;text-align:center}
+@media(max-width:768px){
+body{flex-direction:column}
+.sidebar{width:100%;padding:10px 12px}
+nav ul{display:flex;overflow-x:auto;gap:4px}
+nav li{white-space:nowrap;padding:7px 10px;font-size:13px;margin:0;background:var(--badge)}
+.main{padding:16px 12px}
+.stats,.matrix,.cal-layout{flex-direction:column;display:flex}
+.cal-side{width:100%;display:flex;gap:10px;flex-wrap:wrap}
+.add-row{flex-direction:column;align-items:stretch}
+.add-row input,.add-row select,.add-row button{width:100%}
+.day{min-height:78px;padding:3px}.ev{font-size:9px}
+}
+</style>
 </head>
 <body>
 
-    <aside class="sidebar">
-        <div class="logo">ORBIT</div>
-        <nav>
-            <ul>
-                <li class="nav-item active" data-target="dashboard">Главная</li>
-                <li class="nav-item" data-target="guide">Как пользоваться</li>
-                <li class="nav-item" data-target="calendar">Календарь</li>
-                <li class="nav-item" data-target="projects">Проекты</li>
-                <li class="nav-item" data-target="goals">Цели</li>
-                <li class="nav-item" data-target="tasks">Матрица задач</li>
-                <li class="nav-item" data-target="psychology">Психология</li>
-                <li class="nav-item" data-target="reviews">Итоги</li>
-            </ul>
-        </nav>
-        <div class="sidebar-footer">
-            <div id="profile-bar" class="profile-bar">👤 Войти / профиль</div>
-            <div id="sync-status" class="sync-status">☁️ Готово</div>
-            <button id="theme-toggle-btn" class="small-btn">🌙 Тёмная тема</button>
-            <button id="enable-notifications-btn" class="small-btn">🔔 Включить уведомления</button>
-        </div>
-    </aside>
+<aside class="sidebar">
+<div class="logo">ORBIT</div>
+<nav><ul>
+<li class="nav-item active" data-target="dashboard">Главная</li>
+<li class="nav-item" data-target="guide">Как пользоваться</li>
+<li class="nav-item" data-target="calendar">Календарь</li>
+<li class="nav-item" data-target="projects">Проекты</li>
+<li class="nav-item" data-target="goals">Цели</li>
+<li class="nav-item" data-target="tasks">Матрица задач</li>
+<li class="nav-item" data-target="psychology">Психология</li>
+<li class="nav-item" data-target="reviews">Итоги</li>
+</ul></nav>
+<div class="side-foot">
+<div id="profile-bar" class="profile-bar">👤 Войти через Telegram</div>
+<div id="sync-status" class="sync-status">☁️ Готово</div>
+<button id="theme-btn" class="small-btn">🌙 Тёмная тема</button>
+</div>
+</aside>
 
-    <main class="main-content">
+<main class="main">
+<div id="dashboard" class="page active">
+<header><h1 id="greet">Добрый день!</h1><p>Your Life. Your Goals. Your Orbit.</p></header>
+<div class="hint"><b>Система:</b> Проект → Цель → Задача.</div>
+<div class="search-bar"><input id="search" placeholder="Поиск по проектам, целям и задачам..."></div>
+<div id="search-res" class="list"></div>
+<section class="stats">
+<div class="stat-card stat-projects" data-go="projects"><h2 id="p-count">0</h2><p>Проекты</p><span class="stat-link">Перейти →</span></div>
+<div class="stat-card stat-goals" data-go="goals"><h2 id="g-count">0</h2><p>Активные цели</p><span class="stat-link">Перейти →</span></div>
+<div class="stat-card stat-tasks" data-go="tasks"><h2 id="t-count">0</h2><p>Задачи на сегодня</p><span class="stat-link">Перейти →</span></div>
+</section>
+<h3 style="margin-bottom:10px">Фокус на сегодня</h3>
+<ul id="focus-list" class="list"></ul>
+</div>
 
-        <div id="dashboard" class="page active">
-            <header>
-                <h1 id="greeting">Доброе утро!</h1>
-                <p>Your Life. Your Goals. Your Orbit.</p>
-            </header>
+<div id="guide" class="page">
+<header><h1>Как пользоваться</h1><p>Короткий порядок работы.</p></header>
+<div class="info"><h3>Проект → Цель → Задача</h3><ul>
+<li><b>Проект</b> — сфера (учёба, ORBIT, спорт).</li>
+<li><b>Цель</b> — измеримый результат внутри проекта с дедлайном.</li>
+<li><b>Задача</b> — конкретное действие. У каждой свой срок и квадрант.</li>
+</ul></div>
+<div class="info"><h3>Разделы</h3><ul>
+<li><b>Календарь</b> — все дедлайны по дням + добавление на дату.</li>
+<li><b>Матрица задач</b> — распределение по важности и срочности.</li>
+<li><b>Психология</b> — таймер 5 минут и разбиение цели на шаги.</li>
+<li><b>Итоги</b> — рефлексия по проектам за неделю/месяц.</li>
+</ul></div>
+</div>
 
-            <div class="hierarchy-hint">
-                <strong>Как устроена система:</strong> Проект (крупная сфера) → Цель (результат) → Задача (конкретное действие).
-            </div>
+<div id="calendar" class="page">
+<div class="cal-layout">
+<aside class="cal-side">
+<div><h4>Проекты</h4><ul id="cal-projs" style="list-style:none"></ul></div>
+<div><h4>Категории</h4>
+<div class="cat" data-ctype="task"><span class="dot" style="background:#ff453a"></span> Задачи</div>
+<div class="cat" data-ctype="goal"><span class="dot" style="background:#ff9f0a"></span> Цели</div>
+<div class="cat" data-ctype="project"><span class="dot" style="background:#0a84ff"></span> Проекты</div>
+</div>
+<button id="cal-add-today" class="btn">+ На сегодня</button>
+</aside>
+<section class="cal-main">
+<div class="cal-top"><h1 id="cal-label">Месяц</h1>
+<div class="cal-nav"><button id="cal-prev" class="cal-btn">‹</button><button id="cal-today" class="cal-btn">Сегодня</button><button id="cal-next" class="cal-btn">›</button></div></div>
+<div class="cal-board"><div class="week"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div><div id="cal-grid" class="grid"></div></div>
+<div class="unsched"><h3 style="margin-bottom:8px">Задачи без даты</h3><ul id="unsched-list" class="list"></ul></div>
+</section>
+</div>
+</div>
 
-            <div class="search-bar">
-                <input type="text" id="global-search" placeholder="Поиск по проектам, целям и задачам...">
-            </div>
-            <div id="search-results" class="search-results"></div>
+<div id="projects" class="page">
+<header><h1>Проекты</h1><p>Крупные направления.</p></header>
+<div class="add-row">
+<input id="p-name" type="text" placeholder="Название проекта">
+<input id="p-desc" type="text" placeholder="Описание (необязательно)">
+<input id="p-date" type="date" title="Дата готового проекта">
+<button id="p-add" class="btn">Добавить</button>
+</div>
+<ul id="proj-list" class="list"></ul>
+</div>
 
-            <section class="stats">
-                <div class="stat-card clickable stat-projects" data-go="projects">
-                    <h2 id="project-count">0</h2>
-                    <p>Проекты</p>
-                    <span class="stat-link">Перейти →</span>
-                </div>
-                <div class="stat-card clickable stat-goals" data-go="goals">
-                    <h2 id="goal-count">0</h2>
-                    <p>Активные цели</p>
-                    <span class="stat-link">Перейти →</span>
-                </div>
-                <div class="stat-card clickable stat-tasks" data-go="tasks">
-                    <h2 id="task-count">0</h2>
-                    <p>Задачи на сегодня / срочные</p>
-                    <span class="stat-link">Перейти →</span>
-                </div>
-            </section>
+<div id="goals" class="page">
+<header><h1>Цели</h1><p>Результаты внутри проектов.</p></header>
+<div class="add-row">
+<input id="g-title" type="text" placeholder="Цель">
+<select id="g-proj"></select>
+<input id="g-date" type="date">
+<button id="g-add" class="btn">Добавить</button>
+</div>
+<ul id="goal-list" class="list"></ul>
+</div>
 
-            <section class="dashboard-tasks">
-                <h3>Фокус на сегодня (и просроченное)</h3>
-                <ul id="dashboard-task-list" class="item-list"></ul>
-            </section>
-        </div>
+<div id="tasks" class="page">
+<header><h1>Матрица задач</h1><p>По важности и срочности.</p></header>
+<div class="add-row">
+<input id="t-title" type="text" placeholder="Что сделать?">
+<select id="t-proj"></select>
+<select id="t-quad"><option value="q1">🔴 Срочно и важно</option><option value="q2" selected>🟡 Важно, не срочно</option><option value="q3">🟢 Срочно, не важно</option><option value="q4">⚪ Не срочно, не важно</option></select>
+<input id="t-date" type="datetime-local">
+<input id="t-rem" type="datetime-local">
+<button id="t-add" class="btn">Добавить</button>
+</div>
+<div class="matrix">
+<div class="quad q1"><div class="q-head"><h3>🔴 Срочно и важно</h3><small>Сразу</small></div><ul id="q1-list" class="list"></ul></div>
+<div class="quad q2"><div class="q-head"><h3>🟡 Важно, не срочно</h3><small>План</small></div><ul id="q2-list" class="list"></ul></div>
+<div class="quad q3"><div class="q-head"><h3>🟢 Срочно, не важно</h3><small>Сократить</small></div><ul id="q3-list" class="list"></ul></div>
+<div class="quad q4"><div class="q-head"><h3>⚪ Не срочно, не важно</h3><small>Убрать</small></div><ul id="q4-list" class="list"></ul></div>
+</div>
+</div>
 
-        <div id="guide" class="page">
-            <header>
-                <h1>Как пользоваться ORBIT BUSINESS</h1>
-                <p>Короткий порядок работы и обзор всех разделов.</p>
-            </header>
+<div id="psychology" class="page">
+<header><h1>Психология</h1><p>Как начать и не бросить.</p></header>
+<div class="info"><h3>Матрица Эйзенхауэра</h3><p>Делит дела на важные и срочные. В квадранте II (важно, не срочно) — 70% времени, там рост.</p></div>
+<div class="info"><h3>Правило 5 минут</h3><p>Договорись поработать 5 минут — мозг втянется.</p><button id="timer-btn" class="btn">Запустить 5 минут</button><div id="timer" style="font-size:22px;font-weight:700;color:#ffd43b;margin-top:8px"></div></div>
+<div class="info"><h3>Разбить задачу на шаги</h3><p>Введи тяжёлую задачу — получишь 3 шага со своими датами.</p><input id="micro-input" placeholder="Например: подготовиться к экзамену" style="padding:9px;background:var(--input);border:1px solid var(--border);border-radius:8px;color:var(--text);width:240px"><button id="micro-btn" class="btn" style="margin-left:6px">Разбить</button></div>
+</div>
 
-            <div class="info-card">
-                <h3>Порядок работы: Проект → Цель → Задача</h3>
-                <ol class="guide-list">
-                    <li><strong>Проект</strong> — крупное направление или сфера (например, «ORBIT BUSINESS», «Учёба», «Спорт»). Сначала создай проект и укажи «Дату готового проекта», если она есть.</li>
-                    <li><strong>Цель</strong> — конкретный измеримый результат внутри проекта (например, «Запустить сайт в интернет»). Привяжи цель к проекту и поставь дедлайн.</li>
-                    <li><strong>Задача</strong> — конкретное действие, которое приближает к цели (например, «Сверстать календарь»). <strong>У каждой задачи свой дедлайн, время и напоминание.</strong></li>
-                </ol>
-                <p>Так всё связано: проект содержит цели, цели достигаются через задачи. Задачи можно раскладывать по матрице Эйзенхауэра и видеть в календаре.</p>
-            </div>
+<div id="reviews" class="page">
+<header><h1>Итоги недели и месяца</h1><p>Рефлексия по проектам.</p></header>
+<div class="add-row">
+<select id="r-type"><option value="week">Итоги недели</option><option value="month">Итоги месяца</option></select>
+<select id="r-proj"></select>
+<input id="r-work" type="text" placeholder="Что сработало?">
+<input id="r-fail" type="text" placeholder="Что неэффективно?">
+<input id="r-change" type="text" placeholder="Что изменить?">
+<button id="r-add" class="btn">Сохранить</button>
+</div>
+<div id="r-stats" class="info"></div>
+<ul id="rev-list" class="list"></ul>
+<div class="info"><h3>Резервная копия</h3><button id="export-btn" class="btn">Скачать (.txt)</button><label style="display:block;margin-top:8px;font-size:12px;color:var(--muted)">Импорт: <input id="import-file" type="file" accept=".json,.txt" style="margin-top:4px"></label></div>
+</div>
 
-            <div class="info-card">
-                <h3>Что делает каждая рубрика</h3>
-                <ul class="guide-list">
-                    <li><strong>Главная</strong> — сводка: проекты (синяя карточка), активные цели (оранжевая), срочные задачи на сегодня (красная); поиск по всему.</li>
-                    <li><strong>Календарь</strong> — все дедлайны проектов, целей и задач по датам. Можно добавлять задачи/цели/проекты прямо на день, отмечать выполнение и видеть задачи без даты.</li>
-                    <li><strong>Проекты</strong> — крупные направления. Указывается «Дата готового проекта» и хранятся цели/задачи проекта.</li>
-                    <li><strong>Цели</strong> — результаты, к которым идёшь. Можно привязать к проекту и поставить дедлайн.</li>
-                    <li><strong>Матрица задач</strong> — распределение задач по важности и срочности. Каждая задача имеет свой дедлайн и напоминание. Отметить выполненной — нажатие на кружок слева; нажатие на текст открывает редактирование.</li>
-                    <li><strong>Психология</strong> — объяснение матрицы, факторы эффективности, упражнения: правило 5 минут и разбиение большой задачи на 3 шага (в окне можно задать свою дату и время каждому шагу).</li>
-                    <li><strong>Итоги</strong> — недельная и месячная рефлексия <strong>по проектам</strong>: что сработало, что нет, что изменить.</li>
-                </ul>
-            </div>
+<footer class="footer">© 2026 ORBIT ONE · ORBIT BUSINESS</footer>
+</main>
 
-            <div class="info-card">
-                <h3>Совет по старту</h3>
-                <p>1) Создай проект. 2) Добавь к нему цель с дедлайном. 3) Разбей цель на задачи и поставь каждой задаче свою дату. 4) Смотри календарь и матрицу, чтобы понимать, что делать сегодня. 5) В конце недели/месяца подведи итоги по проекту.</p>
-            </div>
-        </div>
+<div id="edit-modal" class="modal hidden">
+<div class="modal-box">
+<h3 id="modal-title" style="margin-bottom:12px">Редактирование</h3>
+<div id="modal-body"></div>
+<div class="modal-act"><button id="modal-save" class="btn">Сохранить</button><button id="modal-cancel" class="cancel">Отмена</button></div>
+</div>
+</div>
 
-        <div id="calendar" class="page">
-            <div class="cal-layout">
-                <aside class="cal-sidebar">
-                    <div class="cal-sidebar-section">
-                        <h4>Проекты</h4>
-                        <ul id="cal-project-list" class="cal-cat-list"></ul>
-                    </div>
-                    <div class="cal-sidebar-section">
-                        <h4>Категории</h4>
-                        <ul class="cal-cat-list">
-                            <li class="cal-cat-item active" data-cal-type="task">
-                                <span class="cal-dot dot-task"></span> Задачи
-                            </li>
-                            <li class="cal-cat-item active" data-cal-type="goal">
-                                <span class="cal-dot dot-goal"></span> Цели
-                            </li>
-                            <li class="cal-cat-item active" data-cal-type="project">
-                                <span class="cal-dot dot-project"></span> Проекты
-                            </li>
-                        </ul>
-                    </div>
-                    <button id="cal-add-global-btn" class="action-btn cal-add-global-btn">+ Добавить на сегодня</button>
-                </aside>
+<div id="auth-overlay" class="auth-overlay auth-ov hidden">
+<div class="auth-box">
+<div class="logo">ORBIT</div>
+<h2 style="margin:8px 0">Вход в ORBIT BUSINESS</h2>
+<p>Войди через Telegram, чтобы проекты, цели и задачи синхронизировались на всех устройствах.</p>
+<div class="tg-wrap">
+<script async src="https://telegram.org/js/telegram-widget.js?22"
+ data-telegram-login="Orbitbusiness_bot"
+ data-size="large"
+ data-radius="10"
+ data-auth-url="https://orbit-business-orpin.vercel.app/api/auth"
+ data-request-access="write"></script>
+</div>
+<p style="font-size:11px;opacity:.7">Если кнопка не видна — обнови страницу и проверь домен в BotFather.</p>
+</div>
+</div>
 
-                <section class="cal-main">
-                    <div class="cal-toolbar">
-                        <div class="cal-title-wrap">
-                            <h1 id="cal-month-label">Месяц Год</h1>
-                        </div>
-                        <div class="cal-nav-btns">
-                            <button id="cal-prev" class="cal-nav-btn">‹</button>
-                            <button id="cal-today" class="cal-nav-btn cal-today-btn">Сегодня</button>
-                            <button id="cal-next" class="cal-nav-btn">›</button>
-                        </div>
-                    </div>
+<script>
+let projects=[],goals=[],tasks=[],reviews=[];
+let tgToken=localStorage.getItem('orbit_tg_token')||'';
+let tgName=localStorage.getItem('orbit_tg_name')||'';
+let saveTimer=null;
+let calDate=new Date(),calProj='all';
+const calTypes={task:true,goal:true,project:true};
 
-                    <div class="cal-board">
-                        <div class="calendar-weekdays">
-                            <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
-                        </div>
-                        <div id="calendar-grid" class="calendar-grid"></div>
-                    </div>
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const dstr=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const dtloc=d=>`${dstr(d)}T${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
 
-                    <div class="cal-unscheduled">
-                        <div class="cal-unscheduled-header">
-                            <h3>Задачи без даты <span id="cal-unscheduled-count"></span></h3>
-                            <span class="cal-unscheduled-hint">Выбери дату или нажми «+» в календаре, чтобы запланировать</span>
-                        </div>
-                        <ul id="cal-unscheduled-list" class="item-list"></ul>
-                    </div>
-                </section>
-            </div>
-        </div>
+function setSync(t){ if($('sync-status')) $('sync-status').textContent=t; }
+function localSave(){ try{localStorage.setItem('orbit_backup',JSON.stringify({projects,goals,tasks,reviews}));}catch(e){} }
 
-        <div id="projects" class="page">
-            <header>
-                <h1>Проекты</h1>
-                <p>Крупные направления: учёба, бизнес ORBIT, спорт, творчество.</p>
-            </header>
-
-            <div class="add-container">
-                <input type="text" id="project-input" placeholder="Название проекта (например, ORBIT BUSINESS)">
-                <input type="text" id="project-desc" placeholder="Краткое описание (необязательно)">
-                <label class="date-field-label">
-                    Дата готового проекта
-                    <input type="date" id="project-deadline">
-                </label>
-                <button id="add-project-btn">Добавить проект</button>
-            </div>
-
-            <ul id="project-list" class="item-list"></ul>
-        </div>
-
-        <div id="goals" class="page">
-            <header>
-                <h1>Цели</h1>
-                <p>Конкретный измеримый результат внутри выбранного проекта.</p>
-            </header>
-
-            <div class="add-container">
-                <input type="text" id="goal-input" placeholder="Цель (например: Выложить v2.0 в интернет)">
-                <select id="goal-project"></select>
-                <input type="date" id="goal-deadline" title="Дедлайн цели">
-                <button id="add-goal-btn">Добавить цель</button>
-            </div>
-
-            <div class="filter-bar">
-                <label>Фильтр по проекту:</label>
-                <select id="goal-filter"></select>
-            </div>
-
-            <ul id="goal-list" class="item-list"></ul>
-        </div>
-
-        <div id="tasks" class="page">
-            <header>
-                <h1>Матрица задач</h1>
-                <p>Распределяй дела по важности и срочности, чтобы не тонуть в рутине.</p>
-            </header>
-
-            <div class="add-container task-form">
-                <input type="text" id="task-input" placeholder="Что нужно сделать?">
-                <select id="task-project"></select>
-                <select id="task-goal"></select>
-                <select id="task-quadrant">
-                    <option value="q1">🔴 Срочно и важно</option>
-                    <option value="q2" selected>🟡 Важно, но не срочно</option>
-                    <option value="q3">🟢 Срочно, но не важно</option>
-                    <option value="q4">⚪ Не срочно и не важно</option>
-                </select>
-                <input type="datetime-local" id="task-deadline" title="Дедлайн этой задачи">
-                <input type="datetime-local" id="task-reminder" title="Напоминание этой задачи">
-                <button id="add-task-btn">Добавить задачу</button>
-            </div>
-
-            <div class="filter-bar">
-                <label>Фильтр по проекту:</label>
-                <select id="task-filter"></select>
-                <label>Квадрант:</label>
-                <select id="quadrant-filter">
-                    <option value="all">Все</option>
-                    <option value="q1">🔴 Срочно и важно</option>
-                    <option value="q2">🟡 Важно, но не срочно</option>
-                    <option value="q3">🟢 Срочно, но не важно</option>
-                    <option value="q4">⚪ Не срочно и не важно</option>
-                </select>
-                <button id="smart-sort-btn" class="action-btn">✨ Умная сортировка</button>
-            </div>
-
-            <div class="matrix-grid" id="matrix-grid">
-                <div class="quadrant q1">
-                    <div class="quadrant-header">
-                        <h3>🔴 Срочно и важно</h3>
-                        <small>Сделать сразу</small>
-                    </div>
-                    <ul id="list-q1" class="item-list"></ul>
-                </div>
-
-                <div class="quadrant q2">
-                    <div class="quadrant-header">
-                        <h3>🟡 Важно, но не срочно</h3>
-                        <small>Запланировать время</small>
-                    </div>
-                    <ul id="list-q2" class="item-list"></ul>
-                </div>
-
-                <div class="quadrant q3">
-                    <div class="quadrant-header">
-                        <h3>🟢 Срочно, но не важно</h3>
-                        <small>Делегировать / сократить</small>
-                    </div>
-                    <ul id="list-q3" class="item-list"></ul>
-                </div>
-
-                <div class="quadrant q4">
-                    <div class="quadrant-header">
-                        <h3>⚪ Не срочно и не важно</h3>
-                        <small>Отложить / удалить</small>
-                    </div>
-                    <ul id="list-q4" class="item-list"></ul>
-                </div>
-            </div>
-        </div>
-
-        <div id="psychology" class="page">
-            <header>
-                <h1>Психология продуктивности</h1>
-                <p>Как работает матрица и что делать, когда сложно начать.</p>
-            </header>
-
-            <div class="info-card">
-                <h3>Зачем нужна матрица Эйзенхауэра?</h3>
-                <p>Она разделяет дела по двум критериям: <strong>важность</strong> (влияет ли на твои цели) и <strong>срочность</strong> (есть ли дедлайн). Главная ошибка — путать срочное с важным.</p>
-                <ul>
-                    <li><strong>🔴 Квадрант I (Срочно и важно):</strong> кризисы, дедлайны, которые горят. Делать сразу, но стараться не жить только в нём.</li>
-                    <li><strong>🟡 Квадрант II (Важно, но не срочно):</strong> учёба, бизнес, здоровье, стратегия. Именно здесь рождается долгосрочный результат. Сюда нужно ставить 70% времени.</li>
-                    <li><strong>🟢 Квадрант III (Срочно, но не важно):</strong> чужие просьбы, часть переписки, суета. Делегировать, сокращать или делать быстро.</li>
-                    <li><strong>⚪ Квадрант IV (Не срочно и не важно):</strong> бесконечный скролл, лишние дела. Убирать или откладывать.</li>
-                </ul>
-            </div>
-
-            <div class="info-card">
-                <h3>Что мешает выполнять задачи?</h3>
-                <ul>
-                    <li><strong>Размытая формулировка:</strong> «сделать проект» пугает. «Написать 20 строк HTML» — уже можно начать.</li>
-                    <li><strong>Уведомления и переключения:</strong> каждое отвлечение откатывает фокус на 10–20 минут.</li>
-                    <li><strong>Нет энергии:</strong> сложные задачи лучше ставить на пик сил (утро/вечер — индивидуально).</li>
-                    <li><strong>Страх ошибки:</strong> перфекционизм блокирует старт. Разреши себе черновик.</li>
-                </ul>
-            </div>
-
-            <div class="info-card">
-                <h3>Упражнение 1: Правило 5 минут</h3>
-                <p>Если не хочется начинать — договорись с собой поработать всего 5 минут. Часто после старта мозг втягивается. Нажми кнопку ниже:</p>
-                <button id="start-5min-btn" class="action-btn">Запустить таймер 5 минут</button>
-                <div id="timer-display" class="timer-display"></div>
-            </div>
-
-            <div class="info-card">
-                <h3>Упражнение 2: Разбить страх на микрошаги</h3>
-                <p>Напиши задачу, которая кажется тяжёлой, и система предложит 3 шага. <strong>Для каждого шага можно указать свою дату и время.</strong></p>
-                <input type="text" id="micro-task-input" placeholder="Например: Подготовиться к экзамену">
-                <button id="micro-task-btn" class="action-btn">Разбить на 3 шага</button>
-            </div>
-        </div>
-
-        <div id="reviews" class="page">
-            <header>
-                <h1>Итоги недели и месяца</h1>
-                <p>Рефлексия по проектам: что работает, а что менять.</p>
-            </header>
-
-            <div class="add-container">
-                <select id="review-type">
-                    <option value="week">Итоги недели</option>
-                    <option value="month">Итоги месяца</option>
-                </select>
-                <select id="review-project"></select>
-                <input type="text" id="review-worked" placeholder="Что удалось и сработало?">
-                <input type="text" id="review-failed" placeholder="Что было неэффективно?">
-                <input type="text" id="review-change" placeholder="Что изменить в следующий раз?">
-                <button id="add-review-btn">Сохранить итоги</button>
-            </div>
-
-            <div class="filter-bar">
-                <label>Показать итоги:</label>
-                <select id="review-filter"></select>
-            </div>
-
-            <div class="review-stats" id="review-auto-stats"></div>
-            <ul id="review-list" class="item-list"></ul>
-
-            <div class="data-tools">
-                <h3>Резервная копия данных</h3>
-                <p>Данные также синхронизируются между устройствами по имени профиля. Кнопка ниже — для дополнительной ручной копии.</p>
-                <button id="export-data-btn" class="action-btn">Скачать резервную копию (.txt)</button>
-                <label class="import-label">
-                    Импорт данных:
-                    <input type="file" id="import-data-input" accept=".json,.txt">
-                </label>
-            </div>
-        </div>
-
-        <footer class="site-footer">© 2026 ORBIT ONE · ORBIT BUSINESS. Все права защищены.</footer>
-
-    </main>
-
-    <div id="edit-modal" class="modal hidden">
-        <div class="modal-content">
-            <h3 id="modal-title">Редактирование</h3>
-            <div id="modal-body"></div>
-            <div class="modal-actions">
-                <button id="modal-save-btn" class="action-btn">Сохранить</button>
-                <button id="modal-cancel-btn" class="cancel-btn">Отмена</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="auth-overlay" class="auth-overlay">
-        <div class="auth-card">
-            <div class="logo">ORBIT</div>
-            <h2>Вход в ORBIT BUSINESS</h2>
-            <p>Введите имя. PIN (4–6 цифр) — по желанию. Одинаковые имя и PIN на разных устройствах дают доступ к одним и тем же данным.</p>
-            <input id="auth-name" placeholder="Имя профиля (например, Егор)">
-            <input id="auth-pin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN (необязательно)">
-            <button id="auth-login-btn" class="action-btn">Войти / Создать профиль</button>
-            <button id="auth-guest-btn" class="small-btn">Продолжить без профиля (гость)</button>
-            <div id="auth-profiles" class="auth-profiles"></div>
-        </div>
-    </div>
-
-    <script>
-// ===================== ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ =====================
-const JSONBIN_BIN_ID = '6b2b01e820bef432c7402582';
-const JSONBIN_API_KEY = '$2a$10$4P8f4Les.vZy0iZw7jX7ZesK8oCgMIoRwZJio3oCqBR4dIoxoy/O.';
-const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
-
-let cloudPushTimer = null;
-let cloudBusy = false;
-
-function setSyncStatus(text) {
-    const el = document.getElementById('sync-status');
-    if (el) el.textContent = text;
+async function cloudLoad(){
+ if(!tgToken) return;
+ setSync('⏳ Загрузка...');
+ try{
+  const r=await fetch('/api/data',{headers:{Authorization:'Bearer '+tgToken}});
+  if(r.status===401){ tgToken='';localStorage.removeItem('orbit_tg_token');setSync('⚠️ Сессия истекла');openAuth();return; }
+  if(!r.ok) throw 0;
+  const d=await r.json();
+  projects=d.projects||[];goals=d.goals||[];tasks=d.tasks||[];reviews=d.reviews||[];
+  if(d.profile&&d.profile.name){tgName=d.profile.name;localStorage.setItem('orbit_tg_name',tgName);}
+  localSave(); renderAll(); updateBar(); setSync('☁️ Синхронизировано');
+ }catch(e){ console.error(e); setSync('⚠️ Нет связи'); }
 }
 
-async function cloudGetRoot() {
-    const res = await fetch(`${JSONBIN_URL}/latest`, {
-        headers: { 'X-Master-Key': JSONBIN_API_KEY }
-    });
-    if (!res.ok) throw new Error('Ошибка чтения облака: ' + res.status);
-    const json = await res.json();
-    return json.record || { orbit: {} };
+function save(){
+ localSave();
+ if(!tgToken) return;
+ clearTimeout(saveTimer);
+ saveTimer=setTimeout(async()=>{
+  setSync('⏳ Сохранение...');
+  try{
+   const r=await fetch('/api/data',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tgToken},body:JSON.stringify({projects,goals,tasks,reviews})});
+   if(!r.ok) throw 0;
+   setSync('☁️ Синхронизировано');
+  }catch(e){ setSync('⚠️ Ошибка сохранения'); }
+ },600);
 }
 
-async function cloudPutRoot(root) {
-    const res = await fetch(JSONBIN_URL, {
-        method: 'PUT',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-Master-Key': JSONBIN_API_KEY
-        },
-        body: JSON.stringify(root)
-    });
-    if (!res.ok) throw new Error('Ошибка записи в облако: ' + res.status);
-    return res.json();
+function openAuth(){ $('auth-overlay').classList.remove('hidden'); }
+function closeAuth(){ $('auth-overlay').classList.add('hidden'); }
+function updateBar(){
+ const b=$('profile-bar'); if(!b) return;
+ if(tgToken){
+  b.textContent='👤 '+(tgName||'Telegram');
+  b.onclick=()=>{ if(confirm('Выйти из Telegram?')){ tgToken='';tgName='';localStorage.removeItem('orbit_tg_token');localStorage.removeItem('orbit_tg_name');updateBar();setSync('👤 Вы вышли');openAuth(); } };
+ }else{
+  b.textContent='👤 Войти через Telegram';
+  b.onclick=openAuth;
+ }
 }
 
-function getSyncKeyForProfile(p) {
-    return (p && p.name ? p.name : '').trim().toLowerCase();
-}
-
-// ===================== ДАННЫЕ И ПРОФИЛИ =====================
-let projects = [];
-let goals = [];
-let tasks = [];
-let reviews = [];
-let profiles = [];
-let activeProfileId = null;
-let localUpdatedAt = 0;
-
-try { profiles = JSON.parse(localStorage.getItem('orbit_profiles_v1')) || []; } catch (e) {}
-try { activeProfileId = localStorage.getItem('orbit_active_profile_v1') || null; } catch (e) {}
-
-function profileKey(id) {
-    return 'orbit_data_' + (id || 'guest');
-}
-
-function hasAnyData(d) {
-    if (!d) return false;
-    return (d.projects?.length || 0) + (d.goals?.length || 0) + (d.tasks?.length || 0) + (d.reviews?.length || 0) > 0;
-}
-
-function loadProfileData() {
-    projects = [];
-    goals = [];
-    tasks = [];
-    reviews = [];
-    localUpdatedAt = 0;
-
-    const keyId = activeProfileId || 'guest';
-    try {
-        let data = JSON.parse(localStorage.getItem(profileKey(keyId))) || null;
-
-        if (!data || !hasAnyData(data)) {
-            const oldProjects = JSON.parse(localStorage.getItem('orbit_projects_v21') || '[]');
-            const oldGoals = JSON.parse(localStorage.getItem('orbit_goals_v21') || '[]');
-            const oldTasks = JSON.parse(localStorage.getItem('orbit_tasks_v21') || '[]');
-            const oldReviews = JSON.parse(localStorage.getItem('orbit_reviews_v21') || '[]');
-            if (oldProjects.length || oldGoals.length || oldTasks.length || oldReviews.length) {
-                data = { projects: oldProjects, goals: oldGoals, tasks: oldTasks, reviews: oldReviews, updatedAt: Date.now() };
-                localStorage.setItem(profileKey(keyId), JSON.stringify(data));
-            }
-        }
-
-        if (data) {
-            projects = Array.isArray(data.projects) ? data.projects : [];
-            goals = Array.isArray(data.goals) ? data.goals : [];
-            tasks = Array.isArray(data.tasks) ? data.tasks : [];
-            reviews = Array.isArray(data.reviews) ? data.reviews : [];
-            localUpdatedAt = data.updatedAt || 0;
-        }
-    } catch (e) {}
-}
-
-function saveDataLocalOnly() {
-    const keyId = activeProfileId || 'guest';
-    const payload = { projects, goals, tasks, reviews, updatedAt: localUpdatedAt || Date.now() };
-    localStorage.setItem(profileKey(keyId), JSON.stringify(payload));
-}
-
-function saveData() {
-    localUpdatedAt = Date.now();
-    saveDataLocalOnly();
-
-    if (activeProfileId && activeProfileId !== 'guest') {
-        scheduleCloudPush();
-    }
-}
-
-function saveProfiles() {
-    localStorage.setItem('orbit_profiles_v1', JSON.stringify(profiles));
-}
-
-function getActiveProfile() {
-    return profiles.find(p => p.id === activeProfileId) || null;
-}
-
-function uid() {
-    return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-}
-
-function escapeHtml(str) {
-    return String(str || '').replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[m]));
-}
-
-function toDateStr(dateObj) {
-    const y = dateObj.getFullYear();
-    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-    const d = String(dateObj.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-}
-
-function toDateTimeLocal(dateObj) {
-    const pad = n => String(n).padStart(2, '0');
-    return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
-}
-
-// ===================== НАВИГАЦИЯ =====================
-function switchPage(target) {
-    document.querySelectorAll('.nav-item').forEach(n => {
-        n.classList.toggle('active', n.dataset.target === target);
-    });
-    document.querySelectorAll('.page').forEach(p => {
-        p.classList.toggle('active', p.id === target);
-    });
-}
-
-document.querySelectorAll('.nav-item').forEach(item => {
-    item.addEventListener('click', () => switchPage(item.dataset.target));
+document.querySelectorAll('.nav-item').forEach(el=>el.onclick=()=>{
+ document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+ el.classList.add('active'); $(el.dataset.target).classList.add('active');
+});
+document.querySelectorAll('.stat-card').forEach(el=>el.onclick=()=>{
+ document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.target===el.dataset.go));
+ document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===el.dataset.go));
 });
 
-document.querySelectorAll('.stat-card.clickable').forEach(card => {
-    card.addEventListener('click', () => switchPage(card.dataset.go));
-});
+$('theme-btn').onclick=()=>{
+ const cur=document.documentElement.getAttribute('data-theme')||'dark';
+ const nx=cur==='dark'?'light':'dark';
+ document.documentElement.setAttribute('data-theme',nx);
+ localStorage.setItem('orbit_theme',nx);
+ $('theme-btn').textContent=nx==='dark'?'🌙 Тёмная тема':'☀️ Светлая тема';
+};
 
-// ===================== ТЕМА =====================
-function initTheme() {
-    const saved = localStorage.getItem('orbit_theme') || 'dark';
-    document.documentElement.setAttribute('data-theme', saved);
-    updateThemeButton(saved);
+function fillSel(el,items,first='Без проекта'){
+ if(!el) return;
+ const cur=el.value;
+ el.innerHTML=`<option value="">${first}</option>`+items.map(i=>`<option value="${i.id}">${esc(i.name||i.title)}</option>`).join('');
+ if([...el.options].some(o=>o.value===cur)) el.value=cur;
 }
 
-function updateThemeButton(theme) {
-    const btn = document.getElementById('theme-toggle-btn');
-    if (!btn) return;
-    btn.textContent = theme === 'dark' ? '☀️ Светлая тема' : '🌙 Тёмная тема';
+function renderProj(){
+ const ul=$('proj-list'); ul.innerHTML='';
+ if(!projects.length){ ul.innerHTML='<li style="opacity:.6;cursor:default">Проектов нет. Создай первый.</li>'; return; }
+ projects.forEach(p=>{
+  const li=document.createElement('li');
+  const left=document.createElement('div'); left.className='left';
+  left.innerHTML=`<b>${esc(p.name)}</b>`+(p.desc?`<span class="badge">${esc(p.desc)}</span>`:'')+(p.deadline?`<span class="badge b-dead">Дата готового проекта: ${p.deadline}</span>`:'')+`<span class="badge b-project">Целей: ${goals.filter(g=>g.projectId===p.id).length} · Задач: ${tasks.filter(t=>t.projectId===p.id&&!t.completed).length}</span>`;
+  const act=document.createElement('div');
+  act.innerHTML=`<button class="icon" data-e="p" data-id="${p.id}">✎</button><button class="icon del" data-d="p" data-id="${p.id}">✕</button>`;
+  li.append(left,act); ul.append(li);
+ });
+ ul.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editProj(b.dataset.id));
+ ul.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ if(confirm('Удалить проект?')){ projects=projects.filter(x=>x.id!==b.dataset.id); save(); renderAll(); } });
 }
 
-const themeBtn = document.getElementById('theme-toggle-btn');
-if (themeBtn) {
-    themeBtn.addEventListener('click', () => {
-        const current = document.documentElement.getAttribute('data-theme') || 'dark';
-        const next = current === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        localStorage.setItem('orbit_theme', next);
-        updateThemeButton(next);
-    });
+function renderGoals(){
+ const ul=$('goal-list'); ul.innerHTML='';
+ if(!goals.length){ ul.innerHTML='<li style="opacity:.6;cursor:default">Целей нет.</li>'; return; }
+ goals.forEach(g=>{
+  const li=document.createElement('li'); if(g.completed) li.classList.add('done');
+  const left=document.createElement('div'); left.className='left';
+  const chk=document.createElement('span'); chk.className='chk'+(g.completed?' done':''); chk.textContent=g.completed?'✓':'';
+  chk.onclick=()=>{g.completed=!g.completed;save();renderAll();};
+  const tx=document.createElement('span'); tx.className='t-text'; tx.textContent=g.title; tx.onclick=()=>editGoal(g.id);
+  left.append(chk,tx);
+  const p=projects.find(x=>x.id===g.projectId); if(p) left.insertAdjacentHTML('beforeend',`<span class="badge b-project">${esc(p.name)}</span>`);
+  if(g.deadline) left.insertAdjacentHTML('beforeend',`<span class="badge b-dead">До: ${g.deadline}</span>`);
+  const act=document.createElement('div');
+  act.innerHTML=`<button class="icon" data-eg="${g.id}">✎</button><button class="icon del" data-dg="${g.id}">✕</button>`;
+  li.append(left,act); ul.append(li);
+ });
+ ul.querySelectorAll('[data-eg]').forEach(b=>b.onclick=()=>editGoal(b.dataset.eg));
+ ul.querySelectorAll('[data-dg]').forEach(b=>b.onclick=()=>{ if(confirm('Удалить цель?')){ goals=goals.filter(x=>x.id!==b.dataset.dg); save(); renderAll(); } });
 }
 
-// ===================== ПРИВЕТСТВИЕ =====================
-function updateGreeting() {
-    const el = document.getElementById('greeting');
-    if (!el) return;
-    const hour = new Date().getHours();
-    if (hour < 12) el.textContent = 'Доброе утро!';
-    else if (hour < 18) el.textContent = 'Добрый день!';
-    else el.textContent = 'Добрый вечер!';
+function taskEl(t){
+ const li=document.createElement('li'); if(t.completed) li.classList.add('done');
+ const left=document.createElement('div'); left.className='left';
+ const chk=document.createElement('span'); chk.className='chk'+(t.completed?' done':''); chk.textContent=t.completed?'✓':'';
+ chk.onclick=e=>{e.stopPropagation();t.completed=!t.completed;save();renderAll();};
+ const tx=document.createElement('span'); tx.className='t-text'; tx.textContent=t.title; tx.onclick=e=>{e.stopPropagation();editTask(t.id);};
+ left.append(chk,tx);
+ const p=projects.find(x=>x.id===t.projectId); if(p) left.insertAdjacentHTML('beforeend',`<span class="badge b-project">${esc(p.name)}</span>`);
+ if(t.deadline) left.insertAdjacentHTML('beforeend',`<span class="badge ${new Date(t.deadline)<new Date()&&!t.completed?'b-over':'b-dead'}">${new Date(t.deadline)<new Date()&&!t.completed?'Просрочено: ':'До: '}${t.deadline.replace('T',' ')}</span>`);
+ else left.insertAdjacentHTML('beforeend',`<span class="badge" style="opacity:.7">Без даты</span>`);
+ if(t.reminder&&!t.completed) left.insertAdjacentHTML('beforeend',`<span class="badge b-rem">⏰ ${t.reminder.replace('T',' ')}</span>`);
+ const act=document.createElement('div');
+ act.innerHTML=`<button class="icon" data-et="${t.id}">✎</button><button class="icon del" data-dt="${t.id}">✕</button>`;
+ li.append(left,act);
+ li.querySelector('[data-et]').onclick=e=>{e.stopPropagation();editTask(t.id);};
+ li.querySelector('[data-dt]').onclick=e=>{e.stopPropagation(); if(confirm('Удалить задачу?')){tasks=tasks.filter(x=>x.id!==t.id);save();renderAll();}};
+ return li;
 }
 
-// ===================== СЕЛЕКТЫ =====================
-function fillSelect(selectEl, items, firstLabel, valueKey, textKey) {
-    if (!selectEl) return;
-    const current = selectEl.value;
-    selectEl.innerHTML = `<option value="">${firstLabel}</option>`;
-    items.forEach(item => {
-        const opt = document.createElement('option');
-        opt.value = item[valueKey];
-        opt.textContent = item[textKey];
-        selectEl.appendChild(opt);
-    });
-    if ([...selectEl.options].some(o => o.value === current)) {
-        selectEl.value = current;
-    }
+function renderTasks(){
+ ['q1','q2','q3','q4'].forEach(q=>{
+  const ul=$(q+'-list'); if(!ul) return; ul.innerHTML='';
+  const items=tasks.filter(t=>(t.quadrant||'q2')===q).sort((a,b)=>(a.completed?1:0)-(b.completed?1:0));
+  if(!items.length){ ul.innerHTML='<li style="opacity:.45;cursor:default">Пусто</li>'; return; }
+  items.forEach(t=>ul.append(taskEl(t)));
+ });
 }
 
-function updateReviewSelects() {
-    const rp = document.getElementById('review-project');
-    if (rp) {
-        const cur = rp.value;
-        rp.innerHTML = '<option value="">Общие итоги (без проекта)</option>' +
-            projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
-        if ([...rp.options].some(o => o.value === cur)) rp.value = cur;
-    }
-
-    const rf = document.getElementById('review-filter');
-    if (rf) {
-        const cur = rf.value || 'all';
-        rf.innerHTML = '<option value="all">Все итоги</option><option value="general">Общие (без проекта)</option>' +
-            projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
-        if ([...rf.options].some(o => o.value === cur)) rf.value = cur;
-        else rf.value = 'all';
-    }
+function renderCal(){
+ const grid=$('cal-grid'); if(!grid) return;
+ const y=calDate.getFullYear(),m=calDate.getMonth();
+ const months=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+ $('cal-label').textContent=`${months[m]} ${y}`;
+ grid.innerHTML='';
+ const first=new Date(y,m,1); let sw=(first.getDay()+6)%7;
+ const dim=new Date(y,m+1,0).getDate(), dip=new Date(y,m,0).getDate();
+ const today=dstr(new Date());
+ const side=$('cal-projs'); if(side){ side.innerHTML=`<li class="cat"><span class="dot" style="background:#8e8e93"></span>Все проекты</li>`+projects.map((p,i)=>`<li class="cat" data-cp="${p.id}"><span class="dot" style="background:${['#0a84ff','#5e5ce6','#bf5af2','#ff375f','#30d158'][i%5]}"></span>${esc(p.name)}</li>`).join(''); side.querySelectorAll('[data-cp]').forEach(el=>el.onclick=()=>{calProj=calProj===el.dataset.cp?'all':el.dataset.cp;renderCal();}); }
+ const makeDay=(d,other)=>{
+  const ds=dstr(d),el=document.createElement('div'); el.className='day'+(other?' other':'')+(ds===today?' today':'');
+  el.innerHTML=`<div class="day-top"><span class="num">${d.getDate()}</span><button class="plus">+</button></div>`;
+  el.querySelector('.plus').onclick=e=>{e.stopPropagation();quickAdd(ds);};
+  const evs=document.createElement('div');
+  const match=p=>calProj==='all'||p===calProj;
+  const items=[
+   ...(calTypes.project?projects.filter(p=>p.deadline===ds&&(calProj==='all'||p.id===calProj)).map(p=>({k:'p',o:p})):[]),
+   ...(calTypes.goal?goals.filter(g=>g.deadline===ds&&match(g.projectId)).map(g=>({k:'g',o:g})):[]),
+   ...(calTypes.task?tasks.filter(t=>t.deadline&&String(t.deadline).slice(0,10)===ds&&match(t.projectId)).map(t=>({k:'t',o:t})):[])
+  ].sort((a,b)=>(a.o.completed?1:0)-(b.o.completed?1:0));
+  items.slice(0,5).forEach(({k,o})=>{
+   const ev=document.createElement('div');
+   if(k==='p'){ ev.className='ev proj'; ev.textContent='📁 '+o.name; ev.onclick=()=>editProj(o.id); }
+   if(k==='g'){ ev.className='ev goal'+(o.completed?' done':''); ev.textContent='🎯 '+o.title; ev.onclick=()=>editGoal(o.id); }
+   if(k==='t'){ ev.className='ev '+(o.quadrant||'q2')+(o.completed?' done':''); ev.textContent=o.title; ev.onclick=()=>editTask(o.id); }
+   evs.append(ev);
+  });
+  if(items.length>5) evs.insertAdjacentHTML('beforeend',`<div style="font-size:10px;color:var(--muted)">+ ещё ${items.length-5}</div>`);
+  el.append(evs); return el;
+ };
+ for(let i=sw-1;i>=0;i--) grid.append(makeDay(new Date(y,m-1,dip-i),true));
+ for(let d=1;d<=dim;d++) grid.append(makeDay(new Date(y,m,d),false));
+ const rem=grid.children.length%7; if(rem) for(let d=1;d<=7-rem;d++) grid.append(makeDay(new Date(y,m+1,d),true));
+ renderUnsched();
 }
 
-function updateSelects() {
-    fillSelect(document.getElementById('goal-project'), projects, 'Без проекта', 'id', 'name');
-    fillSelect(document.getElementById('goal-filter'), projects, 'Все проекты', 'id', 'name');
-    fillSelect(document.getElementById('task-project'), projects, 'Без проекта', 'id', 'name');
-    fillSelect(document.getElementById('task-filter'), projects, 'Все проекты', 'id', 'name');
-
-    const taskProjectSelect = document.getElementById('task-project');
-    const taskGoalSelect = document.getElementById('task-goal');
-    if (taskProjectSelect && taskGoalSelect) {
-        const selectedProj = taskProjectSelect.value;
-        const filteredGoals = goals.filter(g => !selectedProj || g.projectId === selectedProj);
-        fillSelect(taskGoalSelect, filteredGoals, 'Без цели', 'id', 'title');
-    }
-
-    updateReviewSelects();
+function renderUnsched(){
+ const ul=$('unsched-list'); if(!ul) return; ul.innerHTML='';
+ const list=tasks.filter(t=>!t.deadline||String(t.deadline).trim()==='');
+ if(!list.length){ ul.innerHTML='<li style="opacity:.55;cursor:default">Все задачи с датами 🎉</li>'; return; }
+ list.forEach(t=>{
+  const li=document.createElement('li');
+  const left=document.createElement('div'); left.className='left';
+  left.innerHTML=`<span class="t-text">${esc(t.title)}</span>`;
+  left.querySelector('span').onclick=()=>editTask(t.id);
+  const right=document.createElement('div'); right.style.display='flex'; right.style.gap='6px';
+  const inp=document.createElement('input'); inp.type='date'; inp.value=dstr(new Date()); inp.style.padding='5px'; inp.style.background='var(--input)'; inp.style.border='1px solid var(--border)'; inp.style.borderRadius='6px'; inp.style.color='var(--text)';
+  const b=document.createElement('button'); b.className='btn'; b.textContent='На дату'; b.style.padding='5px 8px';
+  b.onclick=()=>{t.deadline=inp.value+'T12:00';save();renderAll();};
+  right.append(inp,b); li.append(left,right); ul.append(li);
+ });
 }
 
-// ===================== ПРОЕКТЫ =====================
-function renderProjects() {
-    const list = document.getElementById('project-list');
-    if (!list) return;
-    list.innerHTML = '';
-
-    if (projects.length === 0) {
-        list.innerHTML = '<li style="opacity:0.6;cursor:default;">Проектов пока нет. Создай первый — например, «ORBIT BUSINESS».</li>';
-        return;
-    }
-
-    projects.forEach(project => {
-        const li = document.createElement('li');
-
-        const left = document.createElement('div');
-        left.className = 'item-left';
-
-        const title = document.createElement('strong');
-        title.textContent = project.name;
-        left.appendChild(title);
-
-        if (project.desc) {
-            const desc = document.createElement('span');
-            desc.className = 'badge';
-            desc.textContent = project.desc;
-            left.appendChild(desc);
-        }
-
-        if (project.deadline) {
-            const badge = document.createElement('span');
-            const overdue = new Date(project.deadline + 'T23:59:59') < new Date();
-            badge.className = 'badge ' + (overdue ? 'badge-overdue' : 'badge-deadline');
-            badge.textContent = 'Дата готового проекта: ' + project.deadline;
-            left.appendChild(badge);
-        }
-
-        const goalsCount = goals.filter(g => g.projectId === project.id).length;
-        const tasksCount = tasks.filter(t => t.projectId === project.id && !t.completed).length;
-
-        const statsBadge = document.createElement('span');
-        statsBadge.className = 'badge badge-project';
-        statsBadge.textContent = `Целей: ${goalsCount} · Задач: ${tasksCount}`;
-        left.appendChild(statsBadge);
-
-        const actions = document.createElement('div');
-        actions.className = 'item-actions';
-
-        const editBtn = document.createElement('button');
-        editBtn.className = 'icon-btn';
-        editBtn.textContent = '✎';
-        editBtn.title = 'Редактировать проект';
-        editBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            openEditProject(project.id);
-        });
-
-        const deleteBtn = document.createElement('button');
-        deleteBtn.className = 'icon-btn delete';
-        deleteBtn.textContent = '✕';
-        deleteBtn.title = 'Удалить проект';
-        deleteBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (confirm(`Вы действительно хотите удалить проект «${project.name}»? Цели и задачи останутся, но потеряют привязку к проекту.`)) {
-                projects = projects.filter(p => p.id !== project.id);
-                goals.forEach(g => { if (g.projectId === project.id) g.projectId = null; });
-                tasks.forEach(t => { if (t.projectId === project.id) t.projectId = null; });
-                saveData();
-                renderAll();
-            }
-        });
-
-        actions.appendChild(editBtn);
-        actions.appendChild(deleteBtn);
-
-        li.appendChild(left);
-        li.appendChild(actions);
-        list.appendChild(li);
-    });
+function renderRev(){
+ const el=$('r-stats'); if(!el) return;
+ const comp=tasks.filter(t=>t.completed).length;
+ el.innerHTML=`<b>Статистика:</b><br>Всего задач: ${tasks.length} · Выполнено: ${comp} · Цели: ${goals.filter(g=>!g.completed).length} · Проекты: ${projects.length}`;
+ const ul=$('rev-list'); if(!ul) return; ul.innerHTML='';
+ if(!reviews.length){ ul.innerHTML='<li style="opacity:.6;cursor:default">Итогов нет.</li>'; return; }
+ reviews.slice().reverse().forEach(r=>{
+  const li=document.createElement('li');
+  const left=document.createElement('div');
+  left.innerHTML=`<div><b>${r.type==='week'?'Неделя':'Месяц'} (${new Date(r.date).toLocaleDateString('ru-RU')})</b><br><span style="font-size:12px;color:#8ee">✅ ${esc(r.worked||'—')}</span><br><span style="font-size:12px;color:#f99">⚠️ ${esc(r.failed||'—')}</span><br><span style="font-size:12px;color:#ffd43b">🔄 ${esc(r.change||'—')}</span></div>`;
+  const del=document.createElement('button'); del.className='icon del'; del.textContent='✕';
+  del.onclick=()=>{ if(confirm('Удалить итоги?')){ reviews=reviews.filter(x=>x.id!==r.id); save(); renderAll(); } };
+  li.append(left,del); ul.append(li);
+ });
 }
 
-// ===================== ЦЕЛИ =====================
-function renderGoals() {
-    const list = document.getElementById('goal-list');
-    if (!list) return;
-    const filterEl = document.getElementById('goal-filter');
-    const filterId = filterEl ? filterEl.value : '';
-    list.innerHTML = '';
-
-    const filtered = filterId ? goals.filter(g => g.projectId === filterId) : goals;
-
-    if (filtered.length === 0) {
-        list.innerHTML = '<li style="opacity:0.6;cursor:default;">Целей нет. Добавь цель и привяжи её к проекту.</li>';
-        return;
-    }
-
-    filtered.forEach(goal => {
-        const li = document.createElement('li');
-        if (goal.completed) li.classList.add('completed');
-
-        const project = projects.find(p => p.id === goal.projectId);
-
-        const left = document.createElement('div');
-        left.className = 'item-left';
-
-        const check = document.createElement('span');
-        check.className = 'check-box' + (goal.completed ? ' done' : '');
-        check.textContent = goal.completed ? '✓' : '';
-        check.title = goal.completed ? 'Вернуть в активные' : 'Отметить выполненной';
-        check.addEventListener('click', (e) => {
-            e.stopPropagation();
-            goal.completed = !goal.completed;
-            saveData();
-            renderAll();
-        });
-        left.appendChild(check);
-
-        const text = document.createElement('span');
-        text.className = 'task-text';
-        text.style.cursor = 'pointer';
-        text.title = 'Нажми, чтобы отредактировать цель';
-        text.textContent = goal.title;
-        text.addEventListener('click', (e) => {
-            e.stopPropagation();
-            openEditGoal(goal.id);
-        });
-        left.appendChild(text);
-
-        if (project) {
-            const badge = document.createElement('span');
-            badge.className = 'badge badge-project';
-            badge.textContent = project.name;
-            left.appendChild(badge);
-        }
-
-        if (goal.deadline) {
-            const badge = document.createElement('span');
-            const overdue = !goal.completed && new Date(goal.deadline + 'T23:59:59') < new Date();
-            badge.className = 'badge ' + (overdue ? 'badge-overdue' : 'badge-goal');
-            badge.textContent = 'До: ' + goal.deadline;
-            left.appendChild(badge);
-        }
-
-        const actions = document.createElement('div');
-        actions.className = 'item-actions';
-
-        const editBtn = document.createElement('button');
-        editBtn.className = 'icon-btn';
-        editBtn.textContent = '✎';
-        editBtn.title = 'Редактировать цель';
-        editBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            openEditGoal(goal.id);
-        });
-
-        const deleteBtn = document.createElement('button');
-        deleteBtn.className = 'icon-btn delete';
-        deleteBtn.textContent = '✕';
-        deleteBtn.title = 'Удалить цель';
-        deleteBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (confirm(`Удалить цель «${goal.title}»?`)) {
-                goals = goals.filter(g => g.id !== goal.id);
-                tasks.forEach(t => { if (t.goalId === goal.id) t.goalId = null; });
-                saveData();
-                renderAll();
-            }
-        });
-
-        actions.appendChild(editBtn);
-        actions.appendChild(deleteBtn);
-
-        li.appendChild(left);
-        li.appendChild(actions);
-        list.appendChild(li);
-    });
+function renderDash(){
+ $('p-count').textContent=projects.length;
+ $('g-count').textContent=goals.filter(g=>!g.completed).length;
+ const now=new Date();
+ const focus=tasks.filter(t=>!t.completed&&(t.quadrant==='q1'||(t.deadline&&new Date(t.deadline)<=new Date(now.getTime()+864e5))));
+ $('t-count').textContent=focus.length;
+ const ul=$('focus-list'); ul.innerHTML='';
+ if(!focus.length){ ul.innerHTML='<li style="opacity:.6;cursor:default">Срочных задач нет. Загляни в жёлтый квадрант.</li>'; return; }
+ focus.slice(0,8).forEach(t=>ul.append(taskEl(t)));
 }
 
-// ===================== ЗАДАЧИ =====================
-function buildTaskElement(task) {
-    const li = document.createElement('li');
-    if (task.completed) li.classList.add('completed');
-
-    const left = document.createElement('div');
-    left.className = 'item-left';
-
-    const check = document.createElement('span');
-    check.className = 'check-box' + (task.completed ? ' done' : '');
-    check.textContent = task.completed ? '✓' : '';
-    check.title = task.completed ? 'Вернуть в активные' : 'Отметить выполненной';
-    check.addEventListener('click', (e) => {
-        e.stopPropagation();
-        task.completed = !task.completed;
-        saveData();
-        renderAll();
-    });
-    left.appendChild(check);
-
-    const text = document.createElement('span');
-    text.className = 'task-text';
-    text.style.cursor = 'pointer';
-    text.title = 'Нажми, чтобы открыть и отредактировать задачу';
-    text.textContent = task.title;
-    text.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openEditTask(task.id);
-    });
-    left.appendChild(text);
-
-    const project = projects.find(p => p.id === task.projectId);
-    if (project) {
-        const b = document.createElement('span');
-        b.className = 'badge badge-project';
-        b.textContent = project.name;
-        left.appendChild(b);
-    }
-
-    if (task.deadline) {
-        const overdue = !task.completed && new Date(task.deadline) < new Date();
-        const b = document.createElement('span');
-        b.className = 'badge ' + (overdue ? 'badge-overdue' : 'badge-deadline');
-        b.textContent = (overdue ? 'Просрочено: ' : 'До: ') + task.deadline.replace('T', ' ');
-        left.appendChild(b);
-    } else {
-        const b = document.createElement('span');
-        b.className = 'badge';
-        b.style.opacity = '0.7';
-        b.textContent = 'Без даты';
-        b.style.cursor = 'pointer';
-        b.title = 'Нажми, чтобы поставить дату';
-        b.addEventListener('click', (e) => {
-            e.stopPropagation();
-            openEditTask(task.id);
-        });
-        left.appendChild(b);
-    }
-
-    if (task.reminder && !task.completed) {
-        const b = document.createElement('span');
-        b.className = 'badge badge-reminder';
-        b.textContent = '⏰ ' + task.reminder.replace('T', ' ');
-        left.appendChild(b);
-    }
-
-    const actions = document.createElement('div');
-    actions.className = 'item-actions';
-
-    const dateBtn = document.createElement('button');
-    dateBtn.className = 'icon-btn';
-    dateBtn.textContent = '📅';
-    dateBtn.title = 'Изменить дату / дедлайн этой задачи';
-    dateBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openEditTask(task.id);
-    });
-
-    const editBtn = document.createElement('button');
-    editBtn.className = 'icon-btn';
-    editBtn.textContent = '✎';
-    editBtn.title = 'Редактировать задачу';
-    editBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openEditTask(task.id);
-    });
-
-    const deleteBtn = document.createElement('button');
-    deleteBtn.className = 'icon-btn delete';
-    deleteBtn.textContent = '✕';
-    deleteBtn.title = 'Удалить задачу';
-    deleteBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (confirm(`Удалить задачу «${task.title}»?`)) {
-            tasks = tasks.filter(t => t.id !== task.id);
-            saveData();
-            renderAll();
-        }
-    });
-
-    actions.appendChild(dateBtn);
-    actions.appendChild(editBtn);
-    actions.appendChild(deleteBtn);
-
-    li.appendChild(left);
-    li.appendChild(actions);
-    return li;
+function renderAll(){
+ fillSel($('g-proj'),projects); fillSel($('t-proj'),projects); fillSel($('r-proj'),projects,'Общие итоги');
+ renderProj(); renderGoals(); renderTasks(); renderCal(); renderDash(); renderRev();
 }
 
-function renderTasks() {
-    const filterEl = document.getElementById('task-filter');
-    const filterId = filterEl ? filterEl.value : '';
-    const quadrantFilterEl = document.getElementById('quadrant-filter');
-    const quadrantFilter = quadrantFilterEl ? quadrantFilterEl.value : 'all';
+function modal(title,html,onSave){
+ $('modal-title').textContent=title; $('modal-body').innerHTML=html;
+ $('modal-save').onclick=onSave; $('edit-modal').classList.remove('hidden');
+}
+function closeModal(){ $('edit-modal').classList.add('hidden'); }
+$('modal-cancel').onclick=closeModal;
 
-    const filtered = tasks.filter(t => {
-        if (filterId && t.projectId !== filterId) return false;
-        if (quadrantFilter !== 'all' && (t.quadrant || 'q2') !== quadrantFilter) return false;
-        return true;
-    });
-
-    ['q1', 'q2', 'q3', 'q4'].forEach(q => {
-        const ul = document.getElementById('list-' + q);
-        if (!ul) return;
-        ul.innerHTML = '';
-        const items = filtered
-            .filter(t => (t.quadrant || 'q2') === q)
-            .sort((a, b) => (a.completed ? 1 : 0) - (b.completed ? 1 : 0));
-
-        if (items.length === 0) {
-            ul.innerHTML = '<li style="opacity:0.45;cursor:default;font-size:13px;">Пусто</li>';
-            return;
-        }
-        items.forEach(task => ul.appendChild(buildTaskElement(task)));
-    });
+function editProj(id){
+ const p=projects.find(x=>x.id===id); if(!p) return;
+ modal('Проект',`<label>Название</label><input id="ep-name" value="${esc(p.name)}"><label>Описание</label><input id="ep-desc" value="${esc(p.desc||'')}"><label>Дата готового проекта</label><input type="date" id="ep-date" value="${p.deadline||''}">`,()=>{
+  const n=$('ep-name').value.trim(); if(!n) return alert('Введи название');
+  p.name=n; p.desc=$('ep-desc').value.trim(); p.deadline=$('ep-date').value||null; save(); renderAll(); closeModal();
+ });
+}
+function editGoal(id){
+ const g=goals.find(x=>x.id===id); if(!g) return;
+ modal('Цель',`<label>Название</label><input id="eg-title" value="${esc(g.title)}"><label>Проект</label><select id="eg-proj"><option value="">Без проекта</option>${projects.map(p=>`<option value="${p.id}" ${g.projectId===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select><label>Дедлайн</label><input type="date" id="eg-date" value="${g.deadline||''}">`,()=>{
+  const t=$('eg-title').value.trim(); if(!t) return alert('Введи цель');
+  g.title=t; g.projectId=$('eg-proj').value||null; g.deadline=$('eg-date').value||null; save(); renderAll(); closeModal();
+ });
+}
+function editTask(id){
+ const t=tasks.find(x=>x.id===id); if(!t) return;
+ modal('Задача',`<label>Название</label><input id="et-title" value="${esc(t.title)}"><label>Проект</label><select id="et-proj"><option value="">Без проекта</option>${projects.map(p=>`<option value="${p.id}" ${t.projectId===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select><label>Квадрант</label><select id="et-quad"><option value="q1" ${t.quadrant==='q1'?'selected':''}>🔴 Срочно и важно</option><option value="q2" ${t.quadrant==='q2'?'selected':''}>🟡 Важно</option><option value="q3" ${t.quadrant==='q3'?'selected':''}>🟢 Срочно</option><option value="q4" ${t.quadrant==='q4'?'selected':''}>⚪ Потом</option></select><label>Дедлайн</label><input type="datetime-local" id="et-date" value="${t.deadline||''}"><label>Напоминание</label><input type="datetime-local" id="et-rem" value="${t.reminder||''}">`,()=>{
+  const n=$('et-title').value.trim(); if(!n) return alert('Введи задачу');
+  t.title=n; t.projectId=$('et-proj').value||null; t.quadrant=$('et-quad').value; t.deadline=$('et-date').value||null; t.reminder=$('et-rem').value||null; save(); renderAll(); closeModal();
+ });
 }
 
-// ===================== КАЛЕНДАРЬ =====================
-let currentCalDate = new Date();
-let calFilterProjectId = 'all';
-const calVisibleTypes = { task: true, goal: true, project: true };
-
-function renderCalendarSidebar() {
-    const projectList = document.getElementById('cal-project-list');
-    if (!projectList) return;
-    projectList.innerHTML = '';
-
-    const allLi = document.createElement('li');
-    allLi.className = 'cal-cat-item' + (calFilterProjectId === 'all' ? ' active' : '');
-    allLi.innerHTML = `<span class="cal-dot" style="background:#8e8e93"></span> Все проекты`;
-    allLi.addEventListener('click', () => {
-        calFilterProjectId = 'all';
-        renderCalendar();
-    });
-    projectList.appendChild(allLi);
-
-    projects.forEach((p, idx) => {
-        const colors = ['#0a84ff', '#5e5ce6', '#bf5af2', '#ff375f', '#30d158', '#64d2ff', '#ff9f0a'];
-        const color = colors[idx % colors.length];
-        const li = document.createElement('li');
-        li.className = 'cal-cat-item' + (calFilterProjectId === p.id ? ' active' : '');
-        li.innerHTML = `<span class="cal-dot" style="background:${color}"></span> ${escapeHtml(p.name)}`;
-        li.addEventListener('click', () => {
-            calFilterProjectId = (calFilterProjectId === p.id) ? 'all' : p.id;
-            renderCalendar();
-        });
-        projectList.appendChild(li);
-    });
-
-    document.querySelectorAll('[data-cal-type]').forEach(el => {
-        const type = el.dataset.calType;
-        el.classList.toggle('active', calVisibleTypes[type]);
-        el.classList.toggle('inactive', !calVisibleTypes[type]);
-    });
+function quickAdd(ds){
+ modal('Добавить на '+ds,`<label>Тип</label><select id="qa-type"><option value="task">Задача</option><option value="goal">Цель</option><option value="project">Проект</option></select><label>Название</label><input id="qa-title" placeholder="Введите название"><label>Проект (для задачи/цели)</label><select id="qa-proj"><option value="">Без проекта</option>${projects.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>`,()=>{
+  const ty=$('qa-type').value,tit=$('qa-title').value.trim(); if(!tit) return alert('Введи название');
+  if(ty==='task') tasks.push({id:uid(),title:tit,projectId:$('qa-proj').value||null,quadrant:'q2',deadline:ds+'T12:00',completed:false});
+  if(ty==='goal') goals.push({id:uid(),title:tit,projectId:$('qa-proj').value||null,deadline:ds,completed:false});
+  if(ty==='project') projects.push({id:uid(),name:tit,desc:'',deadline:ds});
+  save(); renderAll(); closeModal();
+ });
 }
 
-function renderUnscheduledTasks() {
-    const list = document.getElementById('cal-unscheduled-list');
-    const countEl = document.getElementById('cal-unscheduled-count');
-    if (!list) return;
+$('p-add').onclick=()=>{ const n=$('p-name').value.trim(); if(!n) return alert('Введи название'); projects.push({id:uid(),name:n,desc:$('p-desc').value.trim(),deadline:$('p-date').value||null}); save(); renderAll(); $('p-name').value='';$('p-desc').value='';$('p-date').value=''; };
+$('g-add').onclick=()=>{ const t=$('g-title').value.trim(); if(!t) return alert('Введи цель'); goals.push({id:uid(),title:t,projectId:$('g-proj').value||null,deadline:$('g-date').value||null,completed:false}); save(); renderAll(); $('g-title').value='';$('g-date').value=''; };
+$('t-add').onclick=()=>{ const t=$('t-title').value.trim(); if(!t) return alert('Введи задачу'); tasks.push({id:uid(),title:t,projectId:$('t-proj').value||null,quadrant:$('t-quad').value,deadline:$('t-date').value||null,reminder:$('t-rem').value||null,completed:false}); save(); renderAll(); $('t-title').value='';$('t-date').value='';$('t-rem').value=''; };
+$('r-add').onclick=()=>{ const w=$('r-work').value.trim(),f=$('r-fail').value.trim(),c=$('r-change').value.trim(); if(!w&&!f&&!c) return alert('Заполни поле'); reviews.push({id:uid(),type:$('r-type').value,projectId:$('r-proj').value||null,worked:w,failed:f,change:c,date:new Date().toISOString()}); save(); renderAll(); $('r-work').value='';$('r-fail').value='';$('r-change').value=''; };
 
-    const unscheduled = tasks.filter(t => !t.deadline || String(t.deadline).trim() === '');
-    if (countEl) countEl.textContent = `(${unscheduled.length})`;
-    list.innerHTML = '';
+$('cal-prev').onclick=()=>{calDate.setMonth(calDate.getMonth()-1);renderCal();};
+$('cal-next').onclick=()=>{calDate.setMonth(calDate.getMonth()+1);renderCal();};
+$('cal-today').onclick=()=>{calDate=new Date();renderCal();};
+$('cal-add-today').onclick=()=>quickAdd(dstr(new Date()));
+document.querySelectorAll('[data-ctype]').forEach(el=>el.onclick=()=>{const t=el.dataset.ctype;calTypes[t]=!calTypes[t];renderCal();});
 
-    if (unscheduled.length === 0) {
-        list.innerHTML = '<li style="opacity:0.55;cursor:default;font-size:13px;">Все задачи уже распределены по датам 🎉</li>';
-        return;
-    }
+$('search').oninput=e=>{
+ const q=e.target.value.trim().toLowerCase(); const box=$('search-res'); box.innerHTML='';
+ if(!q) return;
+ const res=[...projects.filter(p=>p.name.toLowerCase().includes(q)).map(p=>'Проект: '+p.name),...goals.filter(g=>g.title.toLowerCase().includes(q)).map(g=>'Цель: '+g.title),...tasks.filter(t=>t.title.toLowerCase().includes(q)).map(t=>'Задача: '+t.title)];
+ if(!res.length){ box.innerHTML='<li style="opacity:.6;cursor:default">Ничего не найдено</li>'; return; }
+ res.forEach(r=>{const li=document.createElement('li');li.textContent=r;box.append(li);});
+};
 
-    unscheduled.forEach(task => {
-        const li = document.createElement('li');
-        const project = projects.find(p => p.id === task.projectId);
+$('timer-btn').onclick=()=>{
+ let s=300; const el=$('timer'); clearInterval(window._t);
+ el.textContent='05:00';
+ window._t=setInterval(()=>{ s--; el.textContent=`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; if(s<=0){clearInterval(window._t);el.textContent='Готово!';} },1000);
+};
 
-        const left = document.createElement('div');
-        left.className = 'item-left';
-        left.style.cursor = 'default';
+$('micro-btn').onclick=()=>{
+ const raw=$('micro-input').value.trim(); if(!raw) return alert('Введи задачу');
+ const steps=[`Шаг 1: Подготовка — ${raw}`,`Шаг 2: Основное действие — ${raw}`,`Шаг 3: Проверка результата — ${raw}`];
+ modal('Разбить на шаги',steps.map((s,i)=>`<label>Шаг ${i+1}</label><input id="ms-${i}" value="${esc(s)}"><label>Дата и время</label><input type="datetime-local" id="md-${i}" value="${dtloc(new Date(Date.now()+(i+1)*864e5))}">`).join(''),()=>{
+  steps.forEach((_,i)=>{ tasks.push({id:uid(),title:$(`ms-${i}`).value.trim(),quadrant:'q2',deadline:$(`md-${i}`).value||null,completed:false}); });
+  save(); renderAll(); $('micro-input').value=''; closeModal();
+ });
+};
 
-        const check = document.createElement('span');
-        check.className = 'check-box' + (task.completed ? ' done' : '');
-        check.style.width = '18px';
-        check.style.height = '18px';
-        check.style.fontSize = '12px';
-        check.textContent = task.completed ? '✓' : '';
-        check.title = task.completed ? 'Вернуть в активные' : 'Отметить выполненной';
-        check.addEventListener('click', (e) => {
-            e.stopPropagation();
-            task.completed = !task.completed;
-            saveData();
-            renderAll();
-        });
+$('export-btn').onclick=()=>{
+ const blob=new Blob([JSON.stringify({projects,goals,tasks,reviews},null,2)],{type:'application/json'});
+ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='orbit-backup.txt'; a.click();
+};
+$('import-file').onchange=e=>{
+ const f=e.target.files[0]; if(!f) return;
+ const rd=new FileReader();
+ rd.onload=()=>{ try{ const d=JSON.parse(rd.result); if(!confirm('Заменить данные?')) return; projects=d.projects||[];goals=d.goals||[];tasks=d.tasks||[];reviews=d.reviews||[]; save(); renderAll(); alert('Импортировано!'); }catch(err){ alert('Ошибка файла'); } };
+ rd.readAsText(f);
+};
 
-        const title = document.createElement('span');
-        title.className = 'task-text';
-        title.style.cursor = 'pointer';
-        title.textContent = task.title;
-        title.addEventListener('click', () => openEditTask(task.id));
-
-        const q = task.quadrant || 'q2';
-        const qBadge = document.createElement('span');
-        qBadge.className = 'badge';
-        qBadge.textContent = q === 'q1' ? '🔴 Важно' : q === 'q2' ? '🟡 Средне' : q === 'q3' ? '🟢 Рутина' : '⚪ Потом';
-
-        left.appendChild(check);
-        left.appendChild(title);
-        left.appendChild(qBadge);
-        if (project) {
-            const pb = document.createElement('span');
-            pb.className = 'badge badge-project';
-            pb.textContent = project.name;
-            left.appendChild(pb);
-        }
-
-        const controls = document.createElement('div');
-        controls.className = 'cal-unscheduled-controls';
-
-        const dateInput = document.createElement('input');
-        dateInput.type = 'date';
-        dateInput.value = toDateStr(new Date());
-
-        const applyBtn = document.createElement('button');
-        applyBtn.className = 'action-btn';
-        applyBtn.textContent = 'На дату';
-        applyBtn.addEventListener('click', () => {
-            if (!dateInput.value) return alert('Выбери дату');
-            task.deadline = `${dateInput.value}T12:00`;
-            saveData();
-            renderAll();
-        });
-
-        const todayBtn = document.createElement('button');
-        todayBtn.className = 'small-btn';
-        todayBtn.style.width = 'auto';
-        todayBtn.textContent = 'Сегодня';
-        todayBtn.addEventListener('click', () => {
-            task.deadline = `${toDateStr(new Date())}T12:00`;
-            saveData();
-            renderAll();
-        });
-
-        controls.appendChild(dateInput);
-        controls.appendChild(applyBtn);
-        controls.appendChild(todayBtn);
-
-        li.appendChild(left);
-        li.appendChild(controls);
-        list.appendChild(li);
-    });
+function checkRem(){
+ const now=new Date();
+ tasks.forEach(t=>{ if(t.reminder&&!t.completed&&!t.notified&&new Date(t.reminder)<=now){ t.notified=true; alert('⏰ Напоминание: '+t.title); save(); } });
 }
+setInterval(checkRem,30000);
 
-function renderCalendar() {
-    const grid = document.getElementById('calendar-grid');
-    const label = document.getElementById('cal-month-label');
-    if (!grid || !label) return;
-
-    renderCalendarSidebar();
-
-    const year = currentCalDate.getFullYear();
-    const month = currentCalDate.getMonth();
-
-    const monthNames = [
-        'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
-        'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
-    ];
-    label.textContent = `${monthNames[month]} ${year}`;
-
-    grid.innerHTML = '';
-
-    const firstDay = new Date(year, month, 1);
-    let startWeekday = firstDay.getDay();
-    startWeekday = (startWeekday + 6) % 7;
-
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    const daysInPrevMonth = new Date(year, month, 0).getDate();
-
-    const todayStr = toDateStr(new Date());
-
-    for (let i = startWeekday - 1; i >= 0; i--) {
-        const d = daysInPrevMonth - i;
-        const dateObj = new Date(year, month - 1, d);
-        grid.appendChild(buildCalendarDay(dateObj, true, todayStr));
-    }
-
-    for (let d = 1; d <= daysInMonth; d++) {
-        const dateObj = new Date(year, month, d);
-        grid.appendChild(buildCalendarDay(dateObj, false, todayStr));
-    }
-
-    const totalCells = grid.children.length;
-    const remainder = totalCells % 7;
-    const tail = remainder === 0 ? 0 : 7 - remainder;
-    for (let d = 1; d <= tail; d++) {
-        const dateObj = new Date(year, month + 1, d);
-        grid.appendChild(buildCalendarDay(dateObj, true, todayStr));
-    }
-
-    renderUnscheduledTasks();
+function init(){
+ const th=localStorage.getItem('orbit_theme')||'dark';
+ document.documentElement.setAttribute('data-theme',th);
+ $('theme-btn').textContent=th==='dark'?'🌙 Тёмная тема':'☀️ Светлая тема';
+ const h=new Date().getHours(); $('greet').textContent=h<12?'Доброе утро!':h<18?'Добрый день!':'Добрый вечер!';
+ const params=new URLSearchParams(location.search);
+ const tok=params.get('tg_token');
+ if(tok){ tgToken=tok; localStorage.setItem('orbit_tg_token',tok); history.replaceState({},'','/'); }
+ try{ const b=JSON.parse(localStorage.getItem('orbit_backup')||'null'); if(b){ projects=b.projects||[];goals=b.goals||[];tasks=b.tasks||[];reviews=b.reviews||[]; } }catch(e){}
+ renderAll(); updateBar();
+ if(tgToken){ closeAuth(); cloudLoad(); } else { openAuth(); }
 }
-
-function buildCalendarDay(dateObj, isOtherMonth, todayStr) {
-    const dateStr = toDateStr(dateObj);
-    const dayEl = document.createElement('div');
-    dayEl.className = 'calendar-day';
-    if (isOtherMonth) dayEl.classList.add('other-month');
-    if (dateStr === todayStr) dayEl.classList.add('today');
-
-    const header = document.createElement('div');
-    header.className = 'cal-day-header';
-
-    const num = document.createElement('span');
-    num.className = 'cal-day-num';
-    num.textContent = dateObj.getDate();
-
-    const addBtn = document.createElement('button');
-    addBtn.className = 'cal-add-btn';
-    addBtn.textContent = '+';
-    addBtn.title = 'Добавить задачу / цель / проект на этот день';
-    addBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openQuickAddModal(dateStr);
-    });
-
-    header.appendChild(num);
-    header.appendChild(addBtn);
-    dayEl.appendChild(header);
-
-    const eventsWrap = document.createElement('div');
-    eventsWrap.className = 'cal-events';
-
-    const matchProject = (itemProjectId) => calFilterProjectId === 'all' || itemProjectId === calFilterProjectId;
-
-    const dayProjects = calVisibleTypes.project ? projects.filter(p => {
-        if (p.deadline !== dateStr) return false;
-        if (calFilterProjectId !== 'all' && p.id !== calFilterProjectId) return false;
-        return true;
-    }) : [];
-
-    const dayGoals = calVisibleTypes.goal ? goals.filter(g => {
-        if (g.deadline !== dateStr) return false;
-        return matchProject(g.projectId);
-    }) : [];
-
-    const dayTasks = calVisibleTypes.task ? tasks.filter(t => {
-        const d = t.deadline ? String(t.deadline).slice(0, 10) : '';
-        if (d !== dateStr) return false;
-        return matchProject(t.projectId);
-    }).sort((a, b) => {
-        if (a.completed !== b.completed) return a.completed ? 1 : -1;
-        return (a.deadline || '').localeCompare(b.deadline || '');
-    }) : [];
-
-    const allItems = [
-        ...dayProjects.map(p => ({ kind: 'project', obj: p })),
-        ...dayGoals.map(g => ({ kind: 'goal', obj: g })),
-        ...dayTasks.map(t => ({ kind: 'task', obj: t }))
-    ];
-
-    allItems.sort((a, b) => {
-        const aDone = a.obj.completed ? 1 : 0;
-        const bDone = b.obj.completed ? 1 : 0;
-        return aDone - bDone;
-    });
-
-    const maxVisible = 6;
-
-    allItems.slice(0, maxVisible).forEach(entry => {
-        const obj = entry.obj;
-        const el = document.createElement('div');
-        el.classList.add('cal-event');
-
-        if (entry.kind === 'project') {
-            el.classList.add('type-project');
-            el.innerHTML = `<span class="cal-event-text">📁 ${escapeHtml(obj.name)}</span>`;
-            el.title = `Проект: ${obj.name}`;
-            el.addEventListener('click', (e) => {
-                e.stopPropagation();
-                openEditProject(obj.id);
-            });
-        } else if (entry.kind === 'goal') {
-            el.classList.add('type-goal');
-            if (obj.completed) el.classList.add('done');
-            const check = document.createElement('span');
-            check.className = 'cal-event-check';
-            check.textContent = obj.completed ? '✓' : '○';
-            check.title = obj.completed ? 'Вернуть в активные' : 'Отметить выполненной';
-            check.addEventListener('click', (e) => {
-                e.stopPropagation();
-                obj.completed = !obj.completed;
-                saveData();
-                renderAll();
-            });
-            const txt = document.createElement('span');
-            txt.className = 'cal-event-text';
-            txt.textContent = '🎯 ' + obj.title;
-            el.appendChild(check);
-            el.appendChild(txt);
-            el.title = `Цель: ${obj.title}`;
-            el.addEventListener('click', () => openEditGoal(obj.id));
-        } else {
-            const q = obj.quadrant || 'q2';
-            el.classList.add(q);
-            if (obj.completed) el.classList.add('done');
-            const time = obj.deadline && obj.deadline.includes('T') ? obj.deadline.slice(11, 16) : '';
-            const check = document.createElement('span');
-            check.className = 'cal-event-check';
-            check.textContent = obj.completed ? '✓' : '○';
-            check.title = obj.completed ? 'Вернуть в активные' : 'Отметить выполненной';
-            check.addEventListener('click', (e) => {
-                e.stopPropagation();
-                obj.completed = !obj.completed;
-                saveData();
-                renderAll();
-            });
-            const txt = document.createElement('span');
-            txt.className = 'cal-event-text';
-            txt.textContent = (time ? time + ' ' : '') + obj.title;
-            el.appendChild(check);
-            el.appendChild(txt);
-            el.title = `${time ? time + ' ' : ''}${obj.title}`;
-            el.addEventListener('click', () => openEditTask(obj.id));
-        }
-
-        eventsWrap.appendChild(el);
-    });
-
-    if (allItems.length > maxVisible) {
-        const more = document.createElement('div');
-        more.className = 'cal-more';
-        more.style.cursor = 'pointer';
-        more.textContent = `+ ещё ${allItems.length - maxVisible}`;
-        more.addEventListener('click', (e) => {
-            e.stopPropagation();
-            openDayDetailsModal(dateStr, allItems);
-        });
-        eventsWrap.appendChild(more);
-    }
-
-    dayEl.appendChild(eventsWrap);
-    return dayEl;
-}
-
-function openDayDetailsModal(dateStr, allItems) {
-    const html = allItems.map(entry => {
-        const obj = entry.obj;
-        if (entry.kind === 'task') {
-            const q = obj.quadrant || 'q2';
-            const dot = q === 'q1' ? '🔴' : q === 'q2' ? '🟡' : q === 'q3' ? '🟢' : '⚪';
-            return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
-                <span>${obj.completed ? '✅' : dot}</span>
-                <span style="flex:1;${obj.completed ? 'text-decoration:line-through;opacity:0.6;' : ''}">${escapeHtml(obj.title)}</span>
-                <button class="task-archive-btn day-open-task" data-id="${obj.id}">✎</button>
-            </div>`;
-        } else if (entry.kind === 'goal') {
-            return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
-                <span>${obj.completed ? '✅' : '🎯'}</span>
-                <span style="flex:1;${obj.completed ? 'text-decoration:line-through;opacity:0.6;' : ''}">${escapeHtml(obj.title)}</span>
-                <button class="task-archive-btn day-open-goal" data-id="${obj.id}">✎</button>
-            </div>`;
-        } else {
-            return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
-                <span>📁</span>
-                <span style="flex:1;">${escapeHtml(obj.name)}</span>
-                <button class="task-archive-btn day-open-project" data-id="${obj.id}">✎</button>
-            </div>`;
-        }
-    }).join('');
-
-    openModal(`События на ${dateStr}`, `<div>${html || 'Нет событий'}</div>`, () => closeModal());
-
-    setTimeout(() => {
-        document.querySelectorAll('.day-open-task').forEach(b => b.addEventListener('click', () => { closeModal(); openEditTask(b.dataset.id); }));
-        document.querySelectorAll('.day-open-goal').forEach(b => b.addEventListener('click', () => { closeModal(); openEditGoal(b.dataset.id); }));
-        document.querySelectorAll('.day-open-project').forEach(b => b.addEventListener('click', () => { closeModal(); openEditProject(b.dataset.id); }));
-    }, 0);
-}
-
-function openQuickAddModal(dateStr) {
-    const projOptions = projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
-    const unscheduledOpts = tasks
-        .filter(t => !t.deadline || String(t.deadline).trim() === '')
-        .map(t => `<option value="${t.id}">${escapeHtml(t.title)}</option>`)
-        .join('');
-
-    openModal(`Добавить на ${dateStr}`, `
-        <label>Что добавляем?</label>
-        <select id="quick-type">
-            <option value="task">✅ Задача</option>
-            <option value="goal">🎯 Цель</option>
-            <option value="project">📁 Проект</option>
-        </select>
-
-        <div id="quick-fields-task">
-            <label>Выбрать существующую задачу без даты (необязательно)</label>
-            <select id="quick-existing-task">
-                <option value="">— Создать новую задачу —</option>
-                ${unscheduledOpts}
-            </select>
-
-            <label>Название новой задачи</label>
-            <input id="quick-title" placeholder="Введите название...">
-
-            <label>Время</label>
-            <input type="time" id="quick-time" value="12:00">
-
-            <label>Проект</label>
-            <select id="quick-task-project"><option value="">Без проекта</option>${projOptions}</select>
-
-            <label>Квадрант</label>
-            <select id="quick-quadrant">
-                <option value="q1">🔴 Срочно и важно</option>
-                <option value="q2" selected>🟡 Важно, но не срочно</option>
-                <option value="q3">🟢 Срочно, но не важно</option>
-                <option value="q4">⚪ Не срочно и не важно</option>
-            </select>
-        </div>
-
-        <div id="quick-fields-goal" style="display:none;">
-            <label>Название цели</label>
-            <input id="quick-goal-title" placeholder="Введите цель...">
-
-            <label>Проект</label>
-            <select id="quick-goal-project"><option value="">Без проекта</option>${projOptions}</select>
-        </div>
-
-        <div id="quick-fields-project" style="display:none;">
-            <label>Название проекта</label>
-            <input id="quick-project-name" placeholder="Введите название...">
-
-            <label>Описание проекта</label>
-            <input id="quick-project-desc" placeholder="Необязательно">
-
-            <p style="font-size:12px;color:var(--text-muted);">Дата готового проекта: ${dateStr}</p>
-        </div>
-    `, () => {
-        const type = document.getElementById('quick-type').value;
-        const time = document.getElementById('quick-time').value || '12:00';
-        const quadrant = document.getElementById('quick-quadrant').value;
-
-        if (type === 'task') {
-            const existingId = document.getElementById('quick-existing-task').value;
-            if (existingId) {
-                const ex = tasks.find(t => t.id === existingId);
-                if (ex) {
-                    ex.deadline = `${dateStr}T${time}`;
-                    if (quadrant) ex.quadrant = quadrant;
-                    ex.completed = false;
-                    saveData();
-                    renderAll();
-                    closeModal();
-                    return;
-                }
-            }
-
-            const title = document.getElementById('quick-title').value.trim();
-            if (!title) return alert('Введите название задачи');
-            const projectId = document.getElementById('quick-task-project').value || null;
-            tasks.push({
-                id: uid(), title, projectId, goalId: null, quadrant,
-                deadline: `${dateStr}T${time}`, reminder: null,
-                completed: false, notified: false, createdAt: Date.now()
-            });
-        } else if (type === 'goal') {
-            const title = document.getElementById('quick-goal-title').value.trim();
-            if (!title) return alert('Введите название цели');
-            const projectId = document.getElementById('quick-goal-project').value || null;
-            goals.push({ id: uid(), title, projectId, deadline: dateStr, completed: false });
-        } else {
-            const name = document.getElementById('quick-project-name').value.trim();
-            if (!name) return alert('Введите название проекта');
-            const desc = document.getElementById('quick-project-desc').value.trim();
-            projects.push({ id: uid(), name, desc, deadline: dateStr, createdAt: Date.now() });
-        }
-
-        saveData();
-        renderAll();
-        closeModal();
-    });
-
-    const typeSel = document.getElementById('quick-type');
-    if (typeSel) {
-        typeSel.addEventListener('change', () => {
-            const v = typeSel.value;
-            document.getElementById('quick-fields-task').style.display = v === 'task' ? 'block' : 'none';
-            document.getElementById('quick-fields-goal').style.display = v === 'goal' ? 'block' : 'none';
-            document.getElementById('quick-fields-project').style.display = v === 'project' ? 'block' : 'none';
-        });
-    }
-}
-
-const calPrev = document.getElementById('cal-prev');
-if (calPrev) calPrev.addEventListener('click', () => {
-    currentCalDate.setMonth(currentCalDate.getMonth() - 1);
-    renderCalendar();
-});
-
-const calNext = document.getElementById('cal-next');
-if (calNext) calNext.addEventListener('click', () => {
-    currentCalDate.setMonth(currentCalDate.getMonth() + 1);
-    renderCalendar();
-});
-
-const calToday = document.getElementById('cal-today');
-if (calToday) calToday.addEventListener('click', () => {
-    currentCalDate = new Date();
-    renderCalendar();
-});
-
-const calAddGlobal = document.getElementById('cal-add-global-btn');
-if (calAddGlobal) calAddGlobal.addEventListener('click', () => {
-    openQuickAddModal(toDateStr(new Date()));
-});
-
-document.querySelectorAll('[data-cal-type]').forEach(el => {
-    el.addEventListener('click', () => {
-        const type = el.dataset.calType;
-        calVisibleTypes[type] = !calVisibleTypes[type];
-        renderCalendar();
-    });
-});
-
-// ===================== ГЛАВНАЯ =====================
-function renderDashboard() {
-    const pc = document.getElementById('project-count');
-    const gc = document.getElementById('goal-count');
-    const tc = document.getElementById('task-count');
-    if (pc) pc.textContent = projects.length;
-    if (gc) gc.textContent = goals.filter(g => !g.completed).length;
-
-    const now = new Date();
-    const focusTasks = tasks.filter(t => {
-        if (t.completed) return false;
-        if (t.quadrant === 'q1') return true;
-        if (t.deadline) {
-            const dl = new Date(t.deadline);
-            if (dl <= new Date(now.getTime() + 24 * 60 * 60 * 1000)) return true;
-        }
-        return false;
-    });
-
-    if (tc) tc.textContent = focusTasks.length;
-
-    const list = document.getElementById('dashboard-task-list');
-    if (!list) return;
-    list.innerHTML = '';
-
-    if (focusTasks.length === 0) {
-        list.innerHTML = '<li style="opacity:0.6;cursor:default;">На сегодня срочных задач нет. Загляни в жёлтый квадрант — там твой рост.</li>';
-        return;
-    }
-
-    focusTasks.slice(0, 8).forEach(task => list.appendChild(buildTaskElement(task)));
-}
-
-// ===================== ПОИСК =====================
-function renderSearchResults(query) {
-    const container = document.getElementById('search-results');
-    if (!container) return;
-
-    const q = query.trim().toLowerCase();
-    if (!q) {
-        container.innerHTML = '';
-        return;
-    }
-
-    const foundProjects = projects.filter(p => p.name.toLowerCase().includes(q));
-    const foundGoals = goals.filter(g => g.title.toLowerCase().includes(q));
-    const foundTasks = tasks.filter(t => t.title.toLowerCase().includes(q));
-
-    if (foundProjects.length + foundGoals.length + foundTasks.length === 0) {
-        container.innerHTML = '<p style="color:var(--text-muted);font-size:14px;">Ничего не найдено.</p>';
-        return;
-    }
-
-    const ul = document.createElement('ul');
-    ul.className = 'item-list';
-
-    const addRow = (label, text) => {
-        const li = document.createElement('li');
-        const left = document.createElement('div');
-        left.className = 'item-left';
-        left.style.cursor = 'default';
-
-        const badge = document.createElement('span');
-        badge.className = 'badge badge-project';
-        badge.textContent = label;
-
-        const span = document.createElement('span');
-        span.className = 'task-text';
-        span.textContent = text;
-
-        left.appendChild(badge);
-        left.appendChild(span);
-        li.appendChild(left);
-        ul.appendChild(li);
-    };
-
-    foundProjects.forEach(p => addRow('Проект', p.name));
-    foundGoals.forEach(g => addRow('Цель', g.title));
-    foundTasks.forEach(t => addRow(t.completed ? 'Задача ✓' : 'Задача', t.title));
-
-    container.innerHTML = '';
-    container.appendChild(ul);
-}
-
-const globalSearch = document.getElementById('global-search');
-if (globalSearch) {
-    globalSearch.addEventListener('input', (e) => {
-        renderSearchResults(e.target.value);
-    });
-}
-
-// ===================== ИТОГИ =====================
-function renderReviews() {
-    const filterEl = document.getElementById('review-filter');
-    const filter = filterEl ? filterEl.value : 'all';
-
-    let filteredReviews = reviews.slice().reverse();
-    if (filter === 'general') {
-        filteredReviews = filteredReviews.filter(r => !r.projectId);
-    } else if (filter !== 'all') {
-        filteredReviews = filteredReviews.filter(r => r.projectId === filter);
-    }
-
-    const statsEl = document.getElementById('review-auto-stats');
-    if (statsEl) {
-        let statsTitle = 'Общая статистика';
-        let statsTasks = tasks;
-        let statsGoals = goals;
-
-        if (filter !== 'all' && filter !== 'general') {
-            const proj = projects.find(p => p.id === filter);
-            if (proj) {
-                statsTitle = `Проект: ${proj.name}`;
-                statsTasks = tasks.filter(t => t.projectId === proj.id);
-                statsGoals = goals.filter(g => g.projectId === proj.id);
-            }
-        }
-
-        const completedCount = statsTasks.filter(t => t.completed).length;
-        statsEl.innerHTML = `
-            <strong>${escapeHtml(statsTitle)}:</strong><br>
-            Всего задач: ${statsTasks.length} · Выполнено: ${completedCount} · Активные цели: ${statsGoals.filter(g => !g.completed).length}
-        `;
-    }
-
-    const list = document.getElementById('review-list');
-    if (!list) return;
-    list.innerHTML = '';
-
-    if (filteredReviews.length === 0) {
-        list.innerHTML = '<li style="opacity:0.6;cursor:default;">Итогов пока нет. Подведи итоги недели или месяца.</li>';
-        return;
-    }
-
-    filteredReviews.forEach(rev => {
-        const li = document.createElement('li');
-        const left = document.createElement('div');
-        left.className = 'item-left';
-        left.style.cursor = 'default';
-
-        const proj = rev.projectId ? projects.find(p => p.id === rev.projectId) : null;
-        const projBadge = proj
-            ? `<span class="badge badge-project">${escapeHtml(proj.name)}</span>`
-            : `<span class="badge">Общие</span>`;
-
-        left.innerHTML = `
-            <div>
-                <div style="margin-bottom:4px;">${projBadge} <strong>${rev.type === 'week' ? 'Итоги недели' : 'Итоги месяца'} (${new Date(rev.date).toLocaleDateString('ru-RU')})</strong></div>
-                <span style="color:#8ee;font-size:13px;">✅ ${escapeHtml(rev.worked || '—')}</span><br>
-                <span style="color:#f99;font-size:13px;">⚠️ ${escapeHtml(rev.failed || '—')}</span><br>
-                <span style="color:#ffd43b;font-size:13px;">🔄 ${escapeHtml(rev.change || '—')}</span>
-            </div>
-        `;
-
-        const actions = document.createElement('div');
-        actions.className = 'item-actions';
-        const del = document.createElement('button');
-        del.className = 'icon-btn delete';
-        del.textContent = '✕';
-        del.title = 'Удалить итоги';
-        del.addEventListener('click', () => {
-            if (confirm('Удалить эту запись итогов?')) {
-                reviews = reviews.filter(r => r.id !== rev.id);
-                saveData();
-                renderAll();
-            }
-        });
-        actions.appendChild(del);
-        li.appendChild(left);
-        li.appendChild(actions);
-        list.appendChild(li);
-    });
-}
-
-const reviewFilterEl = document.getElementById('review-filter');
-if (reviewFilterEl) {
-    reviewFilterEl.addEventListener('change', renderReviews);
-}
-
-// ===================== ОБЩИЙ РЕНДЕР =====================
-function renderAll() {
-    updateSelects();
-    renderProjects();
-    renderGoals();
-    renderTasks();
-    renderCalendar();
-    renderDashboard();
-    renderReviews();
-    const searchInput = document.getElementById('global-search');
-    if (searchInput && searchInput.value) renderSearchResults(searchInput.value);
-}
-
-// ===================== МОДАЛКА =====================
-const modal = document.getElementById('edit-modal');
-const modalTitle = document.getElementById('modal-title');
-const modalBody = document.getElementById('modal-body');
-let currentSaveHandler = null;
-
-function openModal(title, bodyHTML, saveHandler) {
-    if (!modal) return;
-    modalTitle.textContent = title;
-    modalBody.innerHTML = bodyHTML;
-    currentSaveHandler = saveHandler;
-    modal.classList.remove('hidden');
-}
-
-function closeModal() {
-    if (!modal) return;
-    modal.classList.add('hidden');
-    modalBody.innerHTML = '';
-    currentSaveHandler = null;
-}
-
-const cancelBtn = document.getElementById('modal-cancel-btn');
-if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
-
-const saveBtn = document.getElementById('modal-save-btn');
-if (saveBtn) saveBtn.addEventListener('click', () => {
-    if (currentSaveHandler) currentSaveHandler();
-});
-
-function openEditProject(id) {
-    const project = projects.find(p => p.id === id);
-    if (!project) return;
-    openModal('Редактировать проект', `
-        <label>Название</label>
-        <input id="edit-name" value="${escapeHtml(project.name)}" placeholder="Название">
-        <label>Описание</label>
-        <input id="edit-desc" value="${escapeHtml(project.desc || '')}" placeholder="Описание">
-        <label>Дата готового проекта</label>
-        <input type="date" id="edit-deadline" value="${project.deadline || ''}">
-    `, () => {
-        const newName = document.getElementById('edit-name').value.trim();
-        if (!newName) return alert('Название не может быть пустым');
-        project.name = newName;
-        project.desc = document.getElementById('edit-desc').value.trim();
-        project.deadline = document.getElementById('edit-deadline').value || null;
-        saveData();
-        renderAll();
-        closeModal();
-    });
-}
-
-function openEditGoal(id) {
-    const goal = goals.find(g => g.id === id);
-    if (!goal) return;
-    const projOptions = projects.map(p =>
-        `<option value="${p.id}" ${goal.projectId === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`
-    ).join('');
-    openModal('Редактировать цель', `
-        <label>Название цели</label>
-        <input id="edit-title" value="${escapeHtml(goal.title)}">
-        <label>Проект</label>
-        <select id="edit-project"><option value="">Без проекта</option>${projOptions}</select>
-        <label>Дедлайн</label>
-        <input type="date" id="edit-deadline" value="${goal.deadline || ''}">
-    `, () => {
-        const newTitle = document.getElementById('edit-title').value.trim();
-        if (!newTitle) return alert('Введите название');
-        goal.title = newTitle;
-        goal.projectId = document.getElementById('edit-project').value || null;
-        goal.deadline = document.getElementById('edit-deadline').value || null;
-        saveData();
-        renderAll();
-        closeModal();
-    });
-}
-
-function openEditTask(id) {
-    const task = tasks.find(t => t.id === id);
-    if (!task) return;
-    const projOptions = projects.map(p =>
-        `<option value="${p.id}" ${task.projectId === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`
-    ).join('');
-    openModal('Редактировать задачу', `
-        <label>Название задачи</label>
-        <input id="edit-title" value="${escapeHtml(task.title)}">
-        <label>Проект</label>
-        <select id="edit-project"><option value="">Без проекта</option>${projOptions}</select>
-        <label>Квадрант</label>
-        <select id="edit-quadrant">
-            <option value="q1" ${task.quadrant === 'q1' ? 'selected' : ''}>🔴 Срочно и важно</option>
-            <option value="q2" ${task.quadrant === 'q2' ? 'selected' : ''}>🟡 Важно, но не срочно</option>
-            <option value="q3" ${task.quadrant === 'q3' ? 'selected' : ''}>🟢 Срочно, но не важно</option>
-            <option value="q4" ${task.quadrant === 'q4' ? 'selected' : ''}>⚪ Не срочно и не важно</option>
-        </select>
-        <label>Дедлайн этой задачи</label>
-        <input type="datetime-local" id="edit-deadline" value="${task.deadline || ''}">
-        <label>Напоминание</label>
-        <input type="datetime-local" id="edit-reminder" value="${task.reminder || ''}">
-    `, () => {
-        const newTitle = document.getElementById('edit-title').value.trim();
-        if (!newTitle) return alert('Введите название');
-        task.title = newTitle;
-        task.projectId = document.getElementById('edit-project').value || null;
-        task.quadrant = document.getElementById('edit-quadrant').value;
-        task.deadline = document.getElementById('edit-deadline').value || null;
-        task.reminder = document.getElementById('edit-reminder').value || null;
-        task.notified = false;
-        saveData();
-        renderAll();
-        closeModal();
-    });
-}
-
-// ===================== ДОБАВЛЕНИЕ =====================
-const addProjectBtn = document.getElementById('add-project-btn');
-if (addProjectBtn) addProjectBtn.addEventListener('click', () => {
-    const nameInput = document.getElementById('project-input');
-    const descInput = document.getElementById('project-desc');
-    const deadlineInput = document.getElementById('project-deadline');
-    const name = nameInput.value.trim();
-    if (!name) return alert('Введите название проекта');
-    projects.push({
-        id: uid(),
-        name,
-        desc: descInput.value.trim(),
-        deadline: deadlineInput ? (deadlineInput.value || null) : null,
-        createdAt: Date.now()
-    });
-    saveData();
-    renderAll();
-    nameInput.value = '';
-    descInput.value = '';
-    if (deadlineInput) deadlineInput.value = '';
-});
-
-const addGoalBtn = document.getElementById('add-goal-btn');
-if (addGoalBtn) addGoalBtn.addEventListener('click', () => {
-    const input = document.getElementById('goal-input');
-    const projectId = document.getElementById('goal-project').value || null;
-    const deadline = document.getElementById('goal-deadline').value || null;
-    const title = input.value.trim();
-    if (!title) return alert('Введите цель');
-    goals.push({ id: uid(), title, projectId, deadline, completed: false });
-    saveData();
-    renderAll();
-    input.value = '';
-    document.getElementById('goal-deadline').value = '';
-});
-
-const addTaskBtn = document.getElementById('add-task-btn');
-if (addTaskBtn) addTaskBtn.addEventListener('click', () => {
-    const input = document.getElementById('task-input');
-    const projectId = document.getElementById('task-project').value || null;
-    const goalId = document.getElementById('task-goal').value || null;
-    const quadrant = document.getElementById('task-quadrant').value;
-    const deadline = document.getElementById('task-deadline').value || null;
-    const reminder = document.getElementById('task-reminder').value || null;
-    const title = input.value.trim();
-    if (!title) return alert('Введите задачу');
-
-    tasks.push({
-        id: uid(), title, projectId, goalId, quadrant,
-        deadline, reminder, completed: false, notified: false,
-        createdAt: Date.now()
-    });
-    saveData();
-    renderAll();
-    input.value = '';
-    document.getElementById('task-deadline').value = '';
-    document.getElementById('task-reminder').value = '';
-});
-
-const addReviewBtn = document.getElementById('add-review-btn');
-if (addReviewBtn) addReviewBtn.addEventListener('click', () => {
-    const type = document.getElementById('review-type').value;
-    const projectId = document.getElementById('review-project').value || null;
-    const worked = document.getElementById('review-worked').value.trim();
-    const failed = document.getElementById('review-failed').value.trim();
-    const change = document.getElementById('review-change').value.trim();
-    if (!worked && !failed && !change) return alert('Заполни хотя бы одно поле');
-    reviews.push({ id: uid(), type, projectId, worked, failed, change, date: new Date().toISOString() });
-    saveData();
-    renderAll();
-    document.getElementById('review-worked').value = '';
-    document.getElementById('review-failed').value = '';
-    document.getElementById('review-change').value = '';
-});
-
-// ===================== ФИЛЬТР КВАДРАНТОВ =====================
-const quadrantFilterEl = document.getElementById('quadrant-filter');
-if (quadrantFilterEl) {
-    quadrantFilterEl.addEventListener('change', () => {
-        const val = quadrantFilterEl.value;
-        const grid = document.getElementById('matrix-grid');
-        if (!grid) return;
-        ['q1', 'q2', 'q3', 'q4'].forEach(q => {
-            grid.classList.toggle('hide-' + q, val !== 'all' && val !== q);
-        });
-        renderTasks();
-    });
-}
-
-const taskProjectSelectEl = document.getElementById('task-project');
-if (taskProjectSelectEl) {
-    taskProjectSelectEl.addEventListener('change', updateSelects);
-}
-
-const taskFilterEl = document.getElementById('task-filter');
-if (taskFilterEl) taskFilterEl.addEventListener('change', renderTasks);
-
-const goalFilterEl = document.getElementById('goal-filter');
-if (goalFilterEl) goalFilterEl.addEventListener('change', renderGoals);
-
-// ===================== ЭКСПОРТ / ИМПОРТ =====================
-const exportBtn = document.getElementById('export-data-btn');
-if (exportBtn) {
-    exportBtn.addEventListener('click', () => {
-        const data = { projects, goals, tasks, reviews, exportedAt: new Date().toISOString() };
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'orbit-business-backup.txt';
-        a.click();
-        URL.revokeObjectURL(url);
-    });
-}
-
-const importInput = document.getElementById('import-data-input');
-if (importInput) {
-    importInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = () => {
-            try {
-                const data = JSON.parse(reader.result);
-                if (!confirm('Заменить текущие данные данными из файла?')) return;
-
-                projects = Array.isArray(data.projects) ? data.projects : [];
-                goals = Array.isArray(data.goals) ? data.goals : [];
-                tasks = Array.isArray(data.tasks) ? data.tasks : [];
-                reviews = Array.isArray(data.reviews) ? data.reviews : [];
-
-                saveData();
-                renderAll();
-                alert('Данные успешно импортированы!');
-            } catch (err) {
-                alert('Не удалось прочитать файл. Убедитесь, что это резервная копия ORBIT BUSINESS.');
-            }
-        };
-        reader.readAsText(file);
-    });
-}
-
-// ===================== НАПОМИНАНИЯ =====================
-const notifBtn = document.getElementById('enable-notifications-btn');
-if (notifBtn) notifBtn.addEventListener('click', () => {
-    if (!('Notification' in window)) return alert('Браузер не поддерживает уведомления');
-    Notification.requestPermission().then(perm => {
-        if (perm === 'granted') alert('Уведомления включены!');
-        else alert('Уведомления не разрешены — будут всплывающие окна.');
-    });
-});
-
-function beep() {
-    try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.frequency.value = 880;
-        gain.gain.setValueAtTime(0.2, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.6);
-    } catch (e) {}
-}
-
-function checkReminders() {
-    const now = new Date();
-    let changed = false;
-
-    tasks.forEach(task => {
-        if (!task.reminder || task.completed || task.notified) return;
-        if (new Date(task.reminder) <= now) {
-            task.notified = true;
-            changed = true;
-            const msg = `⏰ Напоминание: ${task.title}`;
-            if ('Notification' in window && Notification.permission === 'granted') {
-                new Notification('ORBIT BUSINESS', { body: msg });
-            } else {
-                alert(msg);
-            }
-            beep();
-        }
-    });
-
-    if (changed) saveData();
-}
-
-setInterval(checkReminders, 20000);
-
-// ===================== ПСИХОЛОГИЯ =====================
-let timerInterval = null;
-const start5Btn = document.getElementById('start-5min-btn');
-if (start5Btn) start5Btn.addEventListener('click', () => {
-    const display = document.getElementById('timer-display');
-    if (!display) return;
-    if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-    }
-    let seconds = 5 * 60;
-    display.textContent = '05:00';
-    timerInterval = setInterval(() => {
-        seconds--;
-        const m = String(Math.floor(seconds / 60)).padStart(2, '0');
-        const s = String(seconds % 60).padStart(2, '0');
-        display.textContent = `${m}:${s}`;
-        if (seconds <= 0) {
-            clearInterval(timerInterval);
-            timerInterval = null;
-            display.textContent = '5 минут прошло! Продолжишь?';
-            beep();
-        }
-    }, 1000);
-});
-
-// ===================== УМНОЕ РАЗБИЕНИЕ НА ШАГИ =====================
-function generateSmartSteps(raw) {
-    const lower = raw.toLowerCase();
-
-    if (lower.includes('экзамен') || lower.includes('тест') || lower.includes('контрольная')) {
-        return [
-            `Шаг 1: Собрать материалы и список тем по «${raw}»`,
-            `Шаг 2: Повторить ключевые темы (30 минут)`,
-            `Шаг 3: Решить пробный тест / ответить на вопросы`
-        ];
-    }
-    if (lower.includes('проект') || lower.includes('сайт') || lower.includes('приложение') || lower.includes('код')) {
-        return [
-            `Шаг 1: Спланировать структуру «${raw}»`,
-            `Шаг 2: Сделать основную часть (черновик)`,
-            `Шаг 3: Проверить и исправить ошибки`
-        ];
-    }
-    if (lower.includes('письмо') || lower.includes('отчёт') || lower.includes('документ') || lower.includes('заявление')) {
-        return [
-            `Шаг 1: Собрать факты и данные для «${raw}»`,
-            `Шаг 2: Написать черновик`,
-            `Шаг 3: Вычитать и отправить`
-        ];
-    }
-    if (lower.includes('позвонить') || lower.includes('встреча') || lower.includes('созвон')) {
-        return [
-            `Шаг 1: Подготовить вопросы для «${raw}»`,
-            `Шаг 2: Провести звонок/встречу`,
-            `Шаг 3: Записать итоги и следующие шаги`
-        ];
-    }
-
-    return [
-        `Шаг 1: Подготовка — ${raw} (5 минут)`,
-        `Шаг 2: Основное действие — ${raw} (15 минут)`,
-        `Шаг 3: Завершение — проверить результат «${raw}»`
-    ];
-}
-
-const microBtn = document.getElementById('micro-task-btn');
-if (microBtn) microBtn.addEventListener('click', () => {
-    const input = document.getElementById('micro-task-input');
-    const raw = input.value.trim();
-    if (!raw) return alert('Напиши большую задачу');
-
-    const steps = generateSmartSteps(raw);
-    const now = new Date();
-
-    const defaults = [
-        toDateTimeLocal(new Date(now.getTime() + 2 * 60 * 60 * 1000)),
-        toDateTimeLocal(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12, 0)),
-        toDateTimeLocal(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 2, 12, 0))
-    ];
-
-    const html = steps.map((s, i) => `
-        <div class="micro-step-row">
-            <label>Шаг ${i + 1}: название</label>
-            <input id="micro-title-${i}" value="${escapeHtml(s)}">
-            <label>Дата и время шага ${i + 1} (свой дедлайн)</label>
-            <input type="datetime-local" id="micro-deadline-${i}" value="${defaults[i]}">
-        </div>
-    `).join('');
-
-    openModal('Разбить на шаги: ' + raw, html, () => {
-        let created = 0;
-        steps.forEach((_, i) => {
-            const title = document.getElementById(`micro-title-${i}`).value.trim();
-            const deadline = document.getElementById(`micro-deadline-${i}`).value || null;
-            if (!title) return;
-            tasks.push({
-                id: uid(), title, projectId: null, goalId: null,
-                quadrant: 'q2', deadline, reminder: null,
-                completed: false, notified: false, createdAt: Date.now() + i
-            });
-            created++;
-        });
-
-        if (!created) return alert('Заполни хотя бы один шаг');
-        saveData();
-        renderAll();
-        input.value = '';
-        closeModal();
-        alert(`✨ Создано шагов: ${created}. У каждого шага своя дата!`);
-    });
-});
-
-// ===================== УМНАЯ СОРТИРОВКА =====================
-function smartSortTasks() {
-    let changed = 0;
-    const now = new Date();
-
-    const urgentWords = ['срочно', 'сегодня', 'дедлайн', 'горит', 'немедленно', 'до завтра', 'критично', 'авария', 'просрочено', 'сейчас'];
-    const importantWords = ['важно', 'цель', 'проект', 'план', 'стратегия', 'развитие', 'учёба', 'подготовка', 'экзамен', 'здоровье', 'бизнес', 'orbit', 'клиент', 'деньги', 'отчёт'];
-    const routineWords = ['позвонить', 'ответить', 'написать', 'встреча', 'созвон', 'быстро', 'рутина', 'просьба', 'купить', 'оплатить', 'записаться'];
-    const laterWords = ['когда-нибудь', 'потом', 'может быть', 'посмотреть', 'почитать', 'сериал', 'игра', 'скролл', 'развлечение', 'лишнее'];
-
-    tasks.forEach(task => {
-        if (task.completed) return;
-
-        const text = task.title.toLowerCase();
-        const hasDeadline = task.deadline ? new Date(task.deadline) : null;
-        const hoursToDeadline = hasDeadline ? (hasDeadline - now) / (1000 * 60 * 60) : Infinity;
-
-        const isUrgent = urgentWords.some(w => text.includes(w)) || hoursToDeadline <= 24;
-        const isImportant = importantWords.some(w => text.includes(w));
-        const isRoutine = routineWords.some(w => text.includes(w));
-        const isLater = laterWords.some(w => text.includes(w));
-
-        let quadrant = task.quadrant || 'q2';
-
-        if (isLater && !isUrgent && !isImportant) {
-            quadrant = 'q4';
-        } else if (isUrgent && isImportant) {
-            quadrant = 'q1';
-        } else if (isImportant && !isUrgent) {
-            quadrant = 'q2';
-        } else if (isUrgent && !isImportant) {
-            quadrant = 'q3';
-        } else if (isRoutine && !isImportant) {
-            quadrant = 'q3';
-        } else if (hoursToDeadline <= 24) {
-            quadrant = isImportant ? 'q1' : 'q3';
-        } else if (hoursToDeadline <= 72) {
-            quadrant = isImportant ? 'q2' : 'q3';
-        } else {
-            quadrant = isLater ? 'q4' : 'q2';
-        }
-
-        if (task.quadrant !== quadrant) {
-            task.quadrant = quadrant;
-            changed++;
-        }
-    });
-
-    if (changed > 0) {
-        saveData();
-        renderAll();
-        alert(`✨ Умная сортировка завершена: ${changed} задач перемещено.`);
-    } else {
-        alert('✨ Все задачи уже хорошо рассортированы!');
-    }
-}
-
-const smartSortBtn = document.getElementById('smart-sort-btn');
-if (smartSortBtn) {
-    smartSortBtn.addEventListener('click', smartSortTasks);
-}
-
-// ===================== СИНХРОНИЗАЦИЯ ПРОФИЛЯ С ОБЛАКОМ =====================
-async function pushLocalToCloud() {
-    if (!activeProfileId || activeProfileId === 'guest') return;
-    const p = getActiveProfile();
-    if (!p) return;
-    const syncKey = getSyncKeyForProfile(p);
-    if (!syncKey) return;
-
-    if (cloudBusy) {
-        scheduleCloudPush();
-        return;
-    }
-    cloudBusy = true;
-    setSyncStatus('⏳ Сохранение...');
-
-    try {
-        const root = await cloudGetRoot();
-        if (!root.orbit || typeof root.orbit !== 'object') root.orbit = {};
-        root.orbit[syncKey] = {
-            name: p.name,
-            pin: p.pin || '',
-            updatedAt: localUpdatedAt || Date.now(),
-            projects,
-            goals,
-            tasks,
-            reviews
-        };
-        await cloudPutRoot(root);
-        setSyncStatus('☁️ Синхронизировано');
-    } catch (e) {
-        console.error(e);
-        setSyncStatus('⚠️ Нет связи (сохранено локально)');
-    } finally {
-        cloudBusy = false;
-    }
-}
-
-function scheduleCloudPush() {
-    if (cloudPushTimer) clearTimeout(cloudPushTimer);
-    cloudPushTimer = setTimeout(() => {
-        cloudPushTimer = null;
-        pushLocalToCloud();
-    }, 900);
-}
-
-async function syncProfileWithCloud(pullFirst = true) {
-    if (!activeProfileId || activeProfileId === 'guest') return;
-    const p = getActiveProfile();
-    if (!p) return;
-    const syncKey = getSyncKeyForProfile(p);
-    if (!syncKey) return;
-
-    setSyncStatus('⏳ Синхронизация...');
-
-    try {
-        const root = await cloudGetRoot();
-        if (!root.orbit || typeof root.orbit !== 'object') root.orbit = {};
-        const cloudEntry = root.orbit[syncKey];
-
-        const localHas = hasAnyData({ projects, goals, tasks, reviews });
-        const cloudHas = cloudEntry && (
-            (cloudEntry.projects?.length || 0) +
-            (cloudEntry.goals?.length || 0) +
-            (cloudEntry.tasks?.length || 0) +
-            (cloudEntry.reviews?.length || 0) > 0
-        );
-
-        if (cloudEntry && cloudEntry.pin && p.pin && cloudEntry.pin !== p.pin) {
-            setSyncStatus('⚠️ PIN в облаке другой');
-            return;
-        }
-
-        if (pullFirst && cloudEntry && (cloudHas || !localHas)) {
-            const cloudTime = cloudEntry.updatedAt || 0;
-            if (!localHas || cloudTime >= localUpdatedAt) {
-                projects = Array.isArray(cloudEntry.projects) ? cloudEntry.projects : [];
-                goals = Array.isArray(cloudEntry.goals) ? cloudEntry.goals : [];
-                tasks = Array.isArray(cloudEntry.tasks) ? cloudEntry.tasks : [];
-                reviews = Array.isArray(cloudEntry.reviews) ? cloudEntry.reviews : [];
-                localUpdatedAt = cloudTime || Date.now();
-
-                const keyId = activeProfileId || 'guest';
-                localStorage.setItem(profileKey(keyId), JSON.stringify({
-                    projects, goals, tasks, reviews, updatedAt: localUpdatedAt
-                }));
-                renderAll();
-                setSyncStatus('☁️ Загружено из облака');
-                return;
-            }
-        }
-
-        if (localHas && (!cloudEntry || localUpdatedAt >= (cloudEntry.updatedAt || 0))) {
-            await pushLocalToCloud();
-        } else {
-            setSyncStatus('☁️ Синхронизировано');
-        }
-    } catch (e) {
-        console.error(e);
-        setSyncStatus('⚠️ Нет связи с облаком');
-    }
-}
-
-// ===================== ПРОФИЛИ =====================
-function updateProfileBar() {
-    const bar = document.getElementById('profile-bar');
-    if (!bar) return;
-    if (activeProfileId === 'guest') {
-        bar.textContent = '👤 Гость · сменить';
-    } else {
-        const p = getActiveProfile();
-        bar.textContent = p ? `👤 ${p.name} · сменить` : '👤 Войти / профиль';
-    }
-    bar.onclick = openAuth;
-}
-
-function openAuth() {
-    const ov = document.getElementById('auth-overlay');
-    if (ov) ov.classList.remove('hidden');
-    renderAuthProfiles();
-}
-
-function closeAuth() {
-    const ov = document.getElementById('auth-overlay');
-    if (ov) ov.classList.add('hidden');
-}
-
-function renderAuthProfiles() {
-    const box = document.getElementById('auth-profiles');
-    if (!box) return;
-    box.innerHTML = '';
-    if (!profiles.length) return;
-
-    const title = document.createElement('p');
-    title.textContent = 'Профили на этом устройстве:';
-    title.style.margin = '10px 0 4px';
-    box.appendChild(title);
-
-    profiles.forEach(p => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'auth-profile-btn';
-        b.textContent = p.name + (p.pin ? ' 🔒' : '');
-        b.onclick = () => {
-            if (p.pin) {
-                const pin = prompt('Введите PIN для профиля «' + p.name + '»');
-                if (pin === null) return;
-                if (pin !== p.pin) return alert('Неверный PIN');
-            }
-            enterProfile(p.id);
-        };
-        box.appendChild(b);
-    });
-}
-
-function enterProfile(id) {
-    activeProfileId = id;
-    localStorage.setItem('orbit_active_profile_v1', id);
-    loadProfileData();
-    renderAll();
-    updateProfileBar();
-    closeAuth();
-    if (id !== 'guest') {
-        syncProfileWithCloud(true);
-    } else {
-        setSyncStatus('👤 Локальный гость');
-    }
-}
-
-async function loginOrRegister() {
-    const nameEl = document.getElementById('auth-name');
-    const pinEl = document.getElementById('auth-pin');
-    const name = (nameEl?.value || '').trim();
-    const pin = (pinEl?.value || '').trim();
-
-    if (!name) return alert('Введите имя профиля');
-    if (pin && !/^\d{4,6}$/.test(pin)) return alert('PIN должен быть 4–6 цифр');
-
-    const normName = name.toLowerCase();
-    let p = profiles.find(x => x.name.trim().toLowerCase() === normName);
-
-    if (!p) {
-        // Проверяем облако: вдруг профиль уже создан на другом устройстве
-        setSyncStatus('⏳ Поиск профиля в облаке...');
-        try {
-            const root = await cloudGetRoot();
-            if (!root.orbit || typeof root.orbit !== 'object') root.orbit = {};
-            const cloudEntry = root.orbit[normName];
-
-            if (cloudEntry) {
-                if (cloudEntry.pin && cloudEntry.pin !== pin) {
-                    setSyncStatus('⚠️ Неверный PIN');
-                    return alert('Неверный PIN для этого профиля');
-                }
-
-                const id = uid();
-                p = { id, name: cloudEntry.name || name, pin: cloudEntry.pin || pin, createdAt: Date.now() };
-                profiles.push(p);
-                saveProfiles();
-
-                projects = Array.isArray(cloudEntry.projects) ? cloudEntry.projects : [];
-                goals = Array.isArray(cloudEntry.goals) ? cloudEntry.goals : [];
-                tasks = Array.isArray(cloudEntry.tasks) ? cloudEntry.tasks : [];
-                reviews = Array.isArray(cloudEntry.reviews) ? cloudEntry.reviews : [];
-                localUpdatedAt = cloudEntry.updatedAt || Date.now();
-
-                localStorage.setItem(profileKey(id), JSON.stringify({
-                    projects, goals, tasks, reviews, updatedAt: localUpdatedAt
-                }));
-
-                enterProfile(id);
-                return;
-            }
-        } catch (e) {
-            console.error(e);
-            setSyncStatus('⚠️ Нет связи с облаком');
-        }
-    }
-
-    if (p) {
-        if (p.pin) {
-            if (!pin) return alert('У этого профиля есть PIN — введите его');
-            if (p.pin !== pin) return alert('Неверный PIN');
-        }
-        enterProfile(p.id);
-        return;
-    }
-
-    // Создаём новый профиль
-    const id = uid();
-    profiles.push({ id, name, pin: pin || '', createdAt: Date.now() });
-    saveProfiles();
-
-    if (profiles.length === 1) {
-        try {
-            const guestData = JSON.parse(localStorage.getItem('orbit_data_guest') || 'null');
-            if (hasAnyData(guestData)) {
-                localStorage.setItem(profileKey(id), JSON.stringify(guestData));
-            }
-        } catch (e) {}
-    }
-
-    enterProfile(id);
-    setTimeout(() => scheduleCloudPush(), 300);
-}
-
-function enterGuest() {
-    activeProfileId = 'guest';
-    localStorage.setItem('orbit_active_profile_v1', 'guest');
-    loadProfileData();
-    renderAll();
-    updateProfileBar();
-    closeAuth();
-    setSyncStatus('👤 Локальный гость');
-}
-
-const authLoginBtn = document.getElementById('auth-login-btn');
-if (authLoginBtn) authLoginBtn.onclick = loginOrRegister;
-
-const authGuestBtn = document.getElementById('auth-guest-btn');
-if (authGuestBtn) authGuestBtn.onclick = enterGuest;
-
-const authPinEl = document.getElementById('auth-pin');
-if (authPinEl) {
-    authPinEl.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') loginOrRegister();
-    });
-}
-
-const authNameEl = document.getElementById('auth-name');
-if (authNameEl) {
-    authNameEl.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') loginOrRegister();
-    });
-}
-
-// ===================== ЗАЩИТА =====================
-document.addEventListener('contextmenu', (e) => e.preventDefault());
-document.addEventListener('keydown', (e) => {
-    const key = (e.key || '').toUpperCase();
-    if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(key)) || (e.ctrlKey && key === 'U')) {
-        e.preventDefault();
-    }
-});
-
-// ===================== СТАРТ =====================
-initTheme();
-updateGreeting();
-
-if (activeProfileId) {
-    loadProfileData();
-    renderAll();
-    updateProfileBar();
-    if (!getActiveProfile() && activeProfileId !== 'guest') {
-        openAuth();
-    } else {
-        closeAuth();
-        if (activeProfileId !== 'guest') {
-            syncProfileWithCloud(true);
-        } else {
-            setSyncStatus('👤 Локальный гость');
-        }
-    }
-} else {
-    loadProfileData();
-    renderAll();
-    updateProfileBar();
-    openAuth();
-    setSyncStatus('☁️ Готово');
-}
-    </script>
+init();
+</script>
 </body>
 </html>
