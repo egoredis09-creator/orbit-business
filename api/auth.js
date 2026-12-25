@@ -53,7 +53,15 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST' });
 
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+
+  // ЛОГИРОВАНИЕ: проверяем, приходит ли initData
+  console.log('INIT_DATA_LEN:', (body.initData || '').length);
+  console.log('INIT_DATA_HEAD:', (body.initData || '').slice(0, 150));
+  console.log('HAS_HASH:', (body.initData || '').includes('hash='));
+
   const user = await verifyMiniApp(body.initData || '');
+  console.log('VERIFY_RESULT:', user ? ('OK user.id=' + user.id) : 'FAILED');
+
   if (!user || !user.id) return res.status(400).json({ error: 'Invalid initData' });
 
   const userId = String(user.id);
