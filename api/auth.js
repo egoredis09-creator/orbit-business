@@ -11,20 +11,42 @@ async function hmacHex(keyBytes, text) {
   const b = await hmacBytes(keyBytes, text);
   return [...b].map(x => x.toString(16).padStart(2, '0')).join('');
 }
+
 async function verifyMiniApp(initData) {
   const p = new URLSearchParams(initData);
   const hash = p.get('hash');
-  if (!hash) return null;
+  if (!hash) return { user: null, debug: 'NO_HASH' };
+
   p.delete('hash');
-  const entries = [...p.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  p.delete('signature');
+
+  const entries = [...p.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
   const check = entries.map(([k, v]) => `${k}=${v}`).join('\n');
+
   const secret = await hmacBytes(encoder.encode('WebAppData'), BOT_TOKEN);
   const calc = await hmacHex(secret, check);
-  if (calc !== hash) return null;
+
   const authDate = Number(p.get('auth_date') || 0);
-  if (!authDate || (Date.now() / 1000 - authDate) > 86400) return null;
-  try { return JSON.parse(p.get('user') || 'null'); } catch { return null; }
+  const now = Math.floor(Date.now() / 1000);
+
+  let user = null;
+  try { user = JSON.parse(p.get('user') || 'null'); } catch (e) { user = null; }
+
+  return {
+    user,
+    debug: {
+      hash_equal: calc.toLowerCase() === hash.toLowerCase(),
+      auth_date: authDate,
+      now,
+      age_sec: now - authDate,
+      token_len: (BOT_TOKEN || '').length,
+      token_start: (BOT_TOKEN || '').slice(0, 12),
+      token_end: (BOT_TOKEN || '').slice(-6),
+      keys: entries.map(e => e[0]).join(',')
+    }
+  };
 }
+
 async function makeToken(userId) {
   const exp = Date.now() + 30 * 24 * 60 * 60 * 1000;
   const payload = `${userId}.${exp}`;
@@ -53,17 +75,14 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST' });
 
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+  const result = await verifyMiniApp(body.initData || '');
+  console.log('DEBUG:', JSON.stringify(result.debug));
 
-  // ЛОГИРОВАНИЕ: проверяем, приходит ли initData
-  console.log('INIT_DATA_LEN:', (body.initData || '').length);
-  console.log('INIT_DATA_HEAD:', (body.initData || '').slice(0, 150));
-  console.log('HAS_HASH:', (body.initData || '').includes('hash='));
+  if (!result.user || !result.user.id || !result.debug.hash_equal || result.debug.age_sec > 86400 || result.debug.age_sec < -300) {
+    return res.status(400).json({ error: 'Invalid initData', debug: result.debug });
+  }
 
-  const user = await verifyMiniApp(body.initData || '');
-  console.log('VERIFY_RESULT:', user ? ('OK user.id=' + user.id) : 'FAILED');
-
-  if (!user || !user.id) return res.status(400).json({ error: 'Invalid initData' });
-
+  const user = result.user;
   const userId = String(user.id);
   const name = [user.first_name, user.last_name].filter(Boolean).join(' ').trim() || user.username || 'Пользователь';
   const key = `data:${userId}`;
