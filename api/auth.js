@@ -17,32 +17,35 @@ async function verifyMiniApp(initData) {
   const hash = p.get('hash');
   if (!hash) return { user: null, debug: 'NO_HASH' };
 
-  p.delete('hash');
-  p.delete('signature');
+  const allEntries = [...p.entries()].filter(([k]) => k !== 'hash');
+  const build = arr => arr.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).map(([k, v]) => `${k}=${v}`).join('\n');
 
-  const entries = [...p.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
-  const check = entries.map(([k, v]) => `${k}=${v}`).join('\n');
+  const checkNoSig = build(allEntries.filter(([k]) => k !== 'signature').slice());
+  const checkWithSig = build(allEntries.slice());
 
   const secret = await hmacBytes(encoder.encode('WebAppData'), BOT_TOKEN);
-  const calc = await hmacHex(secret, check);
+  const calcNoSig = await hmacHex(secret, checkNoSig);
+  const calcWithSig = await hmacHex(secret, checkWithSig);
 
   const authDate = Number(p.get('auth_date') || 0);
   const now = Math.floor(Date.now() / 1000);
-
   let user = null;
   try { user = JSON.parse(p.get('user') || 'null'); } catch (e) { user = null; }
 
+  const equalNoSig = calcNoSig.toLowerCase() === hash.toLowerCase();
+  const equalWithSig = calcWithSig.toLowerCase() === hash.toLowerCase();
+
   return {
     user,
+    valid: equalNoSig || equalWithSig,
     debug: {
-      hash_equal: calc.toLowerCase() === hash.toLowerCase(),
-      auth_date: authDate,
-      now,
+      equalNoSig,
+      equalWithSig,
       age_sec: now - authDate,
       token_len: (BOT_TOKEN || '').length,
       token_start: (BOT_TOKEN || '').slice(0, 12),
       token_end: (BOT_TOKEN || '').slice(-6),
-      keys: entries.map(e => e[0]).join(',')
+      keys: allEntries.map(e => e[0]).join(',')
     }
   };
 }
@@ -74,11 +77,16 @@ export default async function handler(req, res) {
   if (!BOT_TOKEN || !KV_URL || !KV_TOKEN) return res.status(500).json({ error: 'Env not configured' });
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST' });
 
+  try {
+    const g = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getMe`);
+    console.log('GETME:', await g.text());
+  } catch (e) { console.log('GETME_ERR:', e.message); }
+
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
   const result = await verifyMiniApp(body.initData || '');
   console.log('DEBUG:', JSON.stringify(result.debug));
 
-  if (!result.user || !result.user.id || !result.debug.hash_equal || result.debug.age_sec > 86400 || result.debug.age_sec < -300) {
+  if (!result.user || !result.user.id || !result.valid) {
     return res.status(400).json({ error: 'Invalid initData', debug: result.debug });
   }
 
